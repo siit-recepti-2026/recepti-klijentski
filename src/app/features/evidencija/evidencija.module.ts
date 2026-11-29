@@ -18,7 +18,6 @@ import { EvidencijaRoutingModule } from './evidencija-routing.module';
 import { Evidencija } from './evidencija';
 import { FormaStavke } from './forma-stavke/forma-stavke';
 
-
 @NgModule({
   declarations: [Evidencija, FormaStavke],
   imports: [
@@ -34,7 +33,6 @@ import { FormaStavke } from './forma-stavke/forma-stavke';
     MatInputModule,
     MatProgressSpinnerModule,
     MatSelectModule,
-    MatTableModule,
     MatTableModule,
     SharedModule,
   ],
