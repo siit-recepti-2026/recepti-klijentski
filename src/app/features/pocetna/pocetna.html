@@ -1,14 +1,8 @@
 <section class="pocetna">
   <header class="zaglavlje">
     <div>
-      <h1>{{ prikaz() === 'popularni' ? 'Popularni recepti' : 'Najnoviji recepti' }}</h1>
-      <p class="opis">
-        {{
-          prikaz() === 'popularni'
-            ? 'Najbolje ocenjeni recepti u poslednjih mesec dana'
-            : 'Poslednji objavljeni recepti'
-        }}
-      </p>
+      <h1>{{ tekstovi[prikaz()].naslov }}</h1>
+      <p class="opis">{{ tekstovi[prikaz()].opis }}</p>
     </div>
 
     <mat-button-toggle-group
@@ -19,6 +13,9 @@
     >
       <mat-button-toggle value="popularni">Popularni</mat-button-toggle>
       <mat-button-toggle value="najnoviji">Najnoviji</mat-button-toggle>
+      @if (prijavljen()) {
+        <mat-button-toggle value="moguZaPripremu">Mogu da pripremim</mat-button-toggle>
+      }
     </mat-button-toggle-group>
   </header>
 
@@ -33,13 +30,10 @@
     </div>
   } @else if (recepti().length === 0) {
     <div class="stanje">
-      <p>
-        {{
-          prikaz() === 'popularni'
-            ? 'U poslednjih mesec dana nijedan recept nije ocenjen.'
-            : 'Još nema objavljenih recepata.'
-        }}
-      </p>
+      <p>{{ tekstovi[prikaz()].prazno }}</p>
+      @if (prikaz() === 'moguZaPripremu') {
+        <a mat-stroked-button routerLink="/evidencija">Dopuni moje namirnice</a>
+      }
     </div>
   } @else {
     <div class="mreza">

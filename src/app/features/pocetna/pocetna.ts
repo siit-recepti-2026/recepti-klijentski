@@ -1,11 +1,31 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { ReceptKarticaOdgovor } from '../../core/models/recept.models';
+import { AuthService } from '../../core/services/auth.service';
 import { ReceptService } from '../../core/services/recept.service';
 
-type Prikaz = 'popularni' | 'najnoviji';
+type Prikaz = 'popularni' | 'najnoviji' | 'moguZaPripremu';
 
-//Pocetna strana: popularni recepti (podrazumevano) ili najnoviji recepti, kao kartice
+//Tekstovi za svaki prikaz: naslov, opis ispod naslova i poruka kad nema recepata
+const TEKSTOVI: Record<Prikaz, { naslov: string; opis: string; prazno: string }> = {
+  popularni: {
+    naslov: 'Popularni recepti',
+    opis: 'Najbolje ocenjeni recepti u poslednjih mesec dana',
+    prazno: 'U poslednjih mesec dana nijedan recept nije ocenjen.',
+  },
+  najnoviji: {
+    naslov: 'Najnoviji recepti',
+    opis: 'Poslednji objavljeni recepti',
+    prazno: 'Još nema objavljenih recepata.',
+  },
+  moguZaPripremu: {
+    naslov: 'Mogu da pripremim',
+    opis: 'Recepti za koje imaš sve namirnice u svojoj evidenciji',
+    prazno: 'Ni za jedan recept nemaš sve namirnice u evidenciji.',
+  },
+};
+
+//Pocetna strana: popularni (podrazumevano), najnoviji i, za prijavljene, recepti koje mogu da pripremim
 @Component({
   selector: 'app-pocetna',
   standalone: false,
@@ -14,11 +34,13 @@ type Prikaz = 'popularni' | 'najnoviji';
 })
 export class Pocetna {
   private readonly receptService = inject(ReceptService);
+  protected readonly prijavljen = inject(AuthService).prijavljen;
 
   protected readonly prikaz = signal<Prikaz>('popularni');
   protected readonly recepti = signal<ReceptKarticaOdgovor[]>([]);
   protected readonly ucitavanje = signal(true);
   protected readonly greska = signal(false);
+  protected readonly tekstovi = TEKSTOVI;
 
   private zahtev?: Subscription;
   //Vec ucitani prikazi, pa je povratak na njih trenutan, bez novog zahteva serveru
@@ -52,14 +74,10 @@ export class Pocetna {
     this.ucitavanje.set(true);
     this.greska.set(false);
 
-    const odgovor =
-      this.prikaz() === 'popularni'
-        ? this.receptService.popularni()
-        : this.receptService.najnoviji();
-
-    this.zahtev = odgovor.subscribe({
+    const prikaz = this.prikaz();
+    this.zahtev = this.zahtevZa(prikaz).subscribe({
       next: (recepti) => {
-        this.ucitano.set(this.prikaz(), recepti);
+        this.ucitano.set(prikaz, recepti);
         this.recepti.set(recepti);
         this.ucitavanje.set(false);
       },
@@ -69,5 +87,16 @@ export class Pocetna {
         this.ucitavanje.set(false);
       },
     });
+  }
+
+  private zahtevZa(prikaz: Prikaz): Observable<ReceptKarticaOdgovor[]> {
+    switch (prikaz) {
+      case 'popularni':
+        return this.receptService.popularni();
+      case 'najnoviji':
+        return this.receptService.najnoviji();
+      case 'moguZaPripremu':
+        return this.receptService.moguZaPripremu();
+    }
   }
 }

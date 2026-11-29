@@ -19,4 +19,9 @@ export class ReceptService {
   najnoviji(): Observable<ReceptKarticaOdgovor[]> {
     return this.http.get<ReceptKarticaOdgovor[]>(`${this.url}/najnoviji`);
   }
+
+  //Recepti za koje prijavljeni korisnik ima sve namirnice u evidenciji
+  moguZaPripremu(): Observable<ReceptKarticaOdgovor[]> {
+    return this.http.get<ReceptKarticaOdgovor[]>(`${this.url}/mogu-da-pripremim`);
+  }
 }
