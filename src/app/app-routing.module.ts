@@ -30,6 +30,7 @@ const routes: Routes = [
   },
   {
     path: 'evidencija',
+    canActivate: [prijavljenGuard],
     loadChildren: () =>
       import('./features/evidencija/evidencija.module').then((m) => m.EvidencijaModule),
   },
