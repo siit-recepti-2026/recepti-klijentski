@@ -1,0 +1,17 @@
+.forma {
+  display: grid;
+  gap: 0.25rem;
+  padding-top: 0.5rem;
+}
+
+.red {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.greska {
+  margin: 0 0 0.75rem;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-error);
+}
