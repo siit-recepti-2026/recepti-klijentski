@@ -23,6 +23,9 @@
       <p>Još nemaš nijednu namirnicu u evidenciji.</p>
     </div>
   } @else {
+    @if (greskaBrisanja()) {
+      <p class="greska">{{ greskaBrisanja() }}</p>
+    }
     <table mat-table [dataSource]="stavke()" class="tabela">
       <ng-container matColumnDef="namirnica">
         <th mat-header-cell *matHeaderCellDef>Namirnica</th>
@@ -53,6 +56,9 @@
         <td mat-cell *matCellDef="let stavka" class="akcije">
           <button mat-icon-button type="button" aria-label="Izmeni" (click)="otvoriFormu(stavka)">
             <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+          </button>
+          <button mat-icon-button type="button" aria-label="Obriši" (click)="obrisi(stavka)">
+            <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
           </button>
         </td>
       </ng-container>
