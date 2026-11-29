@@ -1,7 +1,12 @@
 <section class="evidencija">
   <header class="zaglavlje">
-    <h1>Moje namirnice</h1>
-    <p class="opis">Namirnice koje trenutno imaš kod kuće</p>
+    <div>
+      <h1>Moje namirnice</h1>
+      <p class="opis">Namirnice koje trenutno imaš kod kuće</p>
+    </div>
+    @if (!ucitavanje() && !greska()) {
+      <button mat-flat-button type="button" (click)="otvoriFormu()">Dodaj namirnicu</button>
+    }
   </header>
 
   @if (ucitavanje()) {
@@ -40,6 +45,15 @@
         <th mat-header-cell *matHeaderCellDef>Rok trajanja</th>
         <td mat-cell *matCellDef="let stavka">
           {{ stavka.rokTrajanja ? (stavka.rokTrajanja | date: 'dd.MM.yyyy.') : '—' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="akcije">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let stavka" class="akcije">
+          <button mat-icon-button type="button" aria-label="Izmeni" (click)="otvoriFormu(stavka)">
+            <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+          </button>
         </td>
       </ng-container>
 

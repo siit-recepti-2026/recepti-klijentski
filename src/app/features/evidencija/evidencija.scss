@@ -5,6 +5,11 @@
 }
 
 .zaglavlje {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: 1.5rem;
 }
 
@@ -22,6 +27,12 @@ h1 {
 
 .tabela {
   width: 100%;
+}
+
+.akcije {
+  width: 1%;
+  white-space: nowrap;
+  text-align: end;
 }
 
 .stanje {
