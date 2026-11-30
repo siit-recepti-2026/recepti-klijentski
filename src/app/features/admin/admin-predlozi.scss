@@ -1,0 +1,28 @@
+.predlozi {
+  padding-top: 1rem;
+}
+
+.okvir-tabele {
+  overflow-x: auto;
+}
+
+.detalji {
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  padding-top: 1rem;
+}
+
+.dugi-tekst {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 32rem;
+}
+
+.akcije-odluke {
+  display: flex;
+  gap: 0.75rem;
+}

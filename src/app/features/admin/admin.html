@@ -21,6 +21,14 @@
           </ng-template>
         </mat-tab>
       }
+      <mat-tab label="Predlozi kategorija">
+        <ng-template matTabContent>
+          <app-admin-predlozi
+            [kategorije]="podaci.kategorijeNamirnica"
+            (kategorijePromenjene)="ucitaj()"
+          />
+        </ng-template>
+      </mat-tab>
     </mat-tab-group>
   } @else if (greska()) {
     <p role="alert">{{ greska() }}</p>

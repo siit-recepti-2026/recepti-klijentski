@@ -1,5 +1,7 @@
 import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatButtonHarness } from '@angular/material/button/testing';
 import { MatDialogHarness } from '@angular/material/dialog/testing';
@@ -12,6 +14,7 @@ import { MAT_TABS_CONFIG } from '@angular/material/tabs';
 import { MatTabGroupHarness } from '@angular/material/tabs/testing';
 import { of } from 'rxjs';
 
+import { environment } from '../../../environments/environment';
 import { AdminPregledService } from './admin-pregled.service';
 import { AdminModule } from './admin.module';
 import { Admin } from './admin';
@@ -31,6 +34,8 @@ describe('Admin', () => {
     await TestBed.configureTestingModule({
       imports: [AdminModule],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         { provide: MAT_TABS_CONFIG, useValue: { animationDuration: '0ms' } },
         {
           provide: AdminPregledService,
@@ -61,6 +66,44 @@ describe('Admin', () => {
     fixture = TestBed.createComponent(Admin);
     fixture.detectChanges();
     loader = TestbedHarnessEnvironment.loader(fixture);
+  });
+
+  it('u administraciji učitava predloge i šalje izabranu alternativnu kategoriju', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    const url = `${environment.apiUrl}/admin/predlozi-kategorija`;
+    const predlog = {
+      id: 41,
+      element: 'Jabuka',
+      predlozeniNaziv: 'Južno voće',
+      objasnjenje: 'Predlog korisnika',
+      podnosilac: 'korisnik',
+      datumPodnosenja: '2026-12-01T10:00:00',
+      status: 'NA_CEKANJU',
+      usvojenaKategorija: null,
+      odgovorAdministratora: null,
+    };
+    const tabs = await loader.getHarness(MatTabGroupHarness);
+    await tabs.selectTab({ label: 'Predlozi kategorija' });
+    http.expectOne({ method: 'GET', url }).flush([predlog]);
+    const tab = await tabs.getSelectedTab();
+    await (await tab.getHarness(MatButtonHarness.with({ text: 'Obradi' }))).click();
+
+    const odluka = await tab.getHarness(MatSelectHarness.with({ selector: '[formcontrolname="odluka"]' }));
+    await odluka.clickOptions({ text: 'Predloži drugu kategoriju' });
+    const sacuvaj = await tab.getHarness(MatButtonHarness.with({ text: 'Sačuvaj odluku' }));
+    expect(await sacuvaj.isDisabled()).toBe(true);
+
+    const kategorija = await tab.getHarness(MatSelectHarness.with({ selector: '[formcontrolname="kategorijaId"]' }));
+    await kategorija.clickOptions({ text: 'Kategorija 02' });
+    await sacuvaj.click();
+    const zahtev = http.expectOne({ method: 'POST', url: `${url}/41/odluka` });
+    expect(zahtev.request.body).toEqual({ odluka: 'PREDLOZI_DRUGU', kategorijaId: 2, odgovor: null });
+    zahtev.flush({ ...predlog, status: 'ODBIJEN', usvojenaKategorija: 'Kategorija 02' });
+
+    const tabela = await tab.getHarness(MatTableHarness);
+    expect((await tabela.getCellTextByIndex())[0][4]).toBe('Predložena druga kategorija');
+    expect(await tab.getTextContent()).toContain('Odluka je sačuvana i korisnik je obavešten.');
+    http.verify();
   });
 
   it('pretražuje, sortira i menja strane u tabeli', async () => {
