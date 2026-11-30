@@ -17,9 +17,10 @@ import { SharedModule } from '../../shared/shared.module';
 import { EvidencijaRoutingModule } from './evidencija-routing.module';
 import { Evidencija } from './evidencija';
 import { FormaStavke } from './forma-stavke/forma-stavke';
+import { PredlogKategorije } from './predlog-kategorije/predlog-kategorije';
 
 @NgModule({
-  declarations: [Evidencija, FormaStavke],
+  declarations: [Evidencija, FormaStavke, PredlogKategorije],
   imports: [
     CommonModule,
     ReactiveFormsModule,

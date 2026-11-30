@@ -5,6 +5,7 @@ import { NAZIVI_JEDINICA } from '../../core/models/namirnica.models';
 import { EvidencijaService } from '../../core/services/evidencija.service';
 import { MatDialog } from '@angular/material/dialog';
 import { FormaStavke } from './forma-stavke/forma-stavke';
+import { PredlogKategorije } from './predlog-kategorije/predlog-kategorije';
 import { HttpErrorResponse } from '@angular/common/http';
 import { filter, switchMap } from 'rxjs';
 import {
@@ -34,6 +35,7 @@ export class Evidencija {
   protected readonly ucitavanje = signal(true);
   protected readonly greska = signal(false);
   protected readonly greskaBrisanja = signal<string | null>(null);
+  protected readonly predlogPoslat = signal(false);
 
   protected readonly kolone = ['namirnica', 'brend', 'kolicina', 'rokTrajanja', 'akcije'];
 
@@ -57,6 +59,14 @@ export class Evidencija {
           this.ucitavanje.set(false);
         },
       });
+  }
+
+  protected predloziKategoriju(): void {
+    this.predlogPoslat.set(false);
+    this.dialog.open<PredlogKategorije, void, boolean>(PredlogKategorije, { width: '32rem' })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((poslat) => this.predlogPoslat.set(poslat === true));
   }
 
   //Bez stavke: dodavanje nove
