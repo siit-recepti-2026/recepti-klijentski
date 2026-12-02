@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
 import { ProfilOdgovor } from '../../core/models/profil.models';
@@ -21,6 +22,7 @@ export class Profil {
   private readonly route = inject(ActivatedRoute);
   private readonly profilService = inject(ProfilService);
   private readonly authService = inject(AuthService);
+  private readonly naslov = inject(Title);
 
   protected readonly stanje = signal<Stanje>('ucitavanje');
   protected readonly profil = signal<ProfilOdgovor | null>(null);
@@ -71,6 +73,7 @@ export class Profil {
         this.profil.set(profil);
         if (profil) {
           this.stanje.set('prikaz');
+          this.naslov.setTitle(`${profil.korisnickoIme} | Recepti`);
         } else {
           this.stanje.set(status === 404 ? 'ne-postoji' : 'greska');
         }

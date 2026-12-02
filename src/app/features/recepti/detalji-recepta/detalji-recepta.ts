@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
 import { NAZIVI_JEDINICA } from '../../../core/models/namirnica.models';
@@ -34,6 +35,7 @@ const DATUM = new Intl.DateTimeFormat('sr-Latn-RS', {
 export class DetaljiRecepta {
   private readonly route = inject(ActivatedRoute);
   private readonly receptService = inject(ReceptService);
+  private readonly naslov = inject(Title);
 
   protected readonly stanje = signal<Stanje>('ucitavanje');
   protected readonly recept = signal<ReceptDetaljiOdgovor | null>(null);
@@ -108,8 +110,12 @@ export class DetaljiRecepta {
         this.recept.set(recept);
         if (recept) {
           this.stanje.set('prikaz');
+          this.naslov.setTitle(`${recept.naziv} | Recepti`);
         } else {
           this.stanje.set(status === 404 ? 'ne-postoji' : 'greska');
+          if (status === 404) {
+            this.naslov.setTitle('Recept ne postoji | Recepti');
+          }
         }
       });
   }
