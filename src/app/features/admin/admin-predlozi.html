@@ -1,0 +1,110 @@
+<section class="predlozi" aria-label="Predlozi kategorija">
+  @if (ucitavanje()) {
+    <p role="status">Učitavanje predloga…</p>
+  } @else if (greskaUcitavanja()) {
+    <p role="alert">Predlozi trenutno nisu dostupni.</p>
+    <button mat-stroked-button type="button" (click)="ucitaj()">Pokušaj ponovo</button>
+  }
+  @if (greskaOdluke(); as poruka) {
+    <p role="alert">{{ poruka }}</p>
+  }
+  @if (sacuvano()) {
+    <p role="status">Odluka je sačuvana i korisnik je obavešten.</p>
+  }
+
+  <div [hidden]="ucitavanje() || greskaUcitavanja()">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Pretraga predloga</mat-label>
+      <input matInput #upit (input)="pretrazi(upit.value)" />
+    </mat-form-field>
+    <div class="okvir-tabele">
+      <table mat-table [dataSource]="predlozi" matSort matSortActive="datumPodnosenja" matSortDirection="desc">
+        <ng-container matColumnDef="element">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Namirnica</th>
+          <td mat-cell *matCellDef="let p">{{ p.element }}</td>
+        </ng-container>
+        <ng-container matColumnDef="predlozeniNaziv">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Predložena kategorija</th>
+          <td mat-cell *matCellDef="let p">{{ p.predlozeniNaziv }}</td>
+        </ng-container>
+        <ng-container matColumnDef="podnosilac">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Podnosilac</th>
+          <td mat-cell *matCellDef="let p">{{ p.podnosilac }}</td>
+        </ng-container>
+        <ng-container matColumnDef="datumPodnosenja">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Datum</th>
+          <td mat-cell *matCellDef="let p">{{ p.datumPodnosenja | date: 'dd.MM.yyyy. HH:mm' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let p">{{ statusTekst(p) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="akcije">
+          <th mat-header-cell *matHeaderCellDef>Akcije</th>
+          <td mat-cell *matCellDef="let p">
+            <button mat-button type="button" [disabled]="slanje()" (click)="otvori(p)">
+              {{ p.status === 'NA_CEKANJU' ? 'Obradi' : 'Detalji' }}
+            </button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="kolone"></tr>
+        <tr mat-row *matRowDef="let red; columns: kolone"></tr>
+        <tr *matNoDataRow>
+          <td class="mat-mdc-cell" [attr.colspan]="kolone.length">
+            {{ predlozi.filter ? 'Nema rezultata pretrage.' : 'Nema pristiglih predloga.' }}
+          </td>
+        </tr>
+      </table>
+    </div>
+    <mat-paginator aria-label="Strane predloga" [pageSize]="10" [pageSizeOptions]="[5, 10, 25]" />
+  </div>
+
+  @if (otvoren(); as predlog) {
+    <section class="detalji" aria-labelledby="naslov-odluke">
+      <h2 id="naslov-odluke">{{ predlog.predlozeniNaziv }}</h2>
+      <p>{{ predlog.element }} · {{ predlog.podnosilac }}</p>
+      @if (predlog.objasnjenje) {
+        <p class="dugi-tekst">{{ predlog.objasnjenje }}</p>
+      }
+      @if (predlog.status === 'NA_CEKANJU') {
+        <form [formGroup]="forma" (ngSubmit)="odluci(predlog)">
+          <mat-form-field appearance="outline">
+            <mat-label>Odluka</mat-label>
+            <mat-select formControlName="odluka">
+              <mat-option value="PRIHVATI">Prihvati predlog</mat-option>
+              <mat-option value="ODBIJ">Odbij predlog</mat-option>
+              <mat-option value="PREDLOZI_DRUGU">Predloži drugu kategoriju</mat-option>
+            </mat-select>
+          </mat-form-field>
+          @if (forma.controls.odluka.value === 'PREDLOZI_DRUGU') {
+            <mat-form-field appearance="outline">
+              <mat-label>Druga kategorija</mat-label>
+              <mat-select formControlName="kategorijaId" required>
+                @for (kategorija of alternativneKategorije(); track kategorija.id) {
+                  <mat-option [value]="kategorija.id">{{ kategorija.naziv }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+          <mat-form-field appearance="outline">
+            <mat-label>Odgovor korisniku (nije obavezan)</mat-label>
+            <textarea matInput formControlName="odgovor" maxlength="500" rows="3"></textarea>
+          </mat-form-field>
+          <div class="akcije-odluke">
+            <button mat-button type="button" [disabled]="slanje()" (click)="otvoren.set(null)">Odustani</button>
+            <button mat-flat-button type="submit"
+                    [disabled]="slanje() || forma.invalid || (forma.controls.odluka.value === 'PREDLOZI_DRUGU' && !forma.controls.kategorijaId.value)">
+              Sačuvaj odluku
+            </button>
+          </div>
+        </form>
+      } @else {
+        <p>{{ statusTekst(predlog) }}{{ predlog.usvojenaKategorija ? ' · ' + predlog.usvojenaKategorija : '' }}</p>
+        @if (predlog.odgovorAdministratora) {
+          <p class="dugi-tekst">{{ predlog.odgovorAdministratora }}</p>
+        }
+        <button mat-button type="button" (click)="otvoren.set(null)">Zatvori</button>
+      }
+    </section>
+  }
+</section>

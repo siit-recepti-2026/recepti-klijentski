@@ -12,12 +12,13 @@ import { MatTabsModule } from '@angular/material/tabs';
 
 import { SharedModule } from '../../shared/shared.module';
 import { AdminFormaStavke } from './admin-forma-stavke';
+import { AdminPredlozi } from './admin-predlozi';
 import { AdminRoutingModule } from './admin-routing.module';
 import { AdminTabela } from './admin-tabela';
 import { Admin } from './admin';
 
 @NgModule({
-  declarations: [Admin, AdminTabela, AdminFormaStavke],
+  declarations: [Admin, AdminTabela, AdminFormaStavke, AdminPredlozi],
   imports: [
     CommonModule,
     ReactiveFormsModule,
