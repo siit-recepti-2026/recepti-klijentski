@@ -77,7 +77,12 @@ export class FormaStavke {
       ],
       brend: [this.stavka?.brend ?? '', Validators.maxLength(100)],
       kolicina: [this.stavka?.kolicina ?? (null as number | null), Validators.min(0.01)],
-      mernaJedinica: [this.stavka?.mernaJedinica ?? (null as MernaJedinica | null)],
+      //Stavka bez kolicine nema sacuvanu jedinicu, pa se nudi uobicajena jedinica namirnice
+      mernaJedinica: [
+        this.stavka?.mernaJedinica ??
+          this.stavka?.namirnica.podrazumevanaJedinica ??
+          (null as MernaJedinica | null),
+      ],
       rokTrajanja: [this.stavka?.rokTrajanja ? uDatum(this.stavka.rokTrajanja) : null],
     },
     { validators: jedinicaUzKolicinu },
