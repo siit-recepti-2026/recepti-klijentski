@@ -1,0 +1,77 @@
+<section class="evidencija">
+  <header class="zaglavlje">
+    <div>
+      <h1>Moje namirnice</h1>
+      <p class="opis">Namirnice koje trenutno imaš kod kuće</p>
+    </div>
+    <div class="akcije-zaglavlja">
+      <button mat-stroked-button type="button" (click)="predloziKategoriju()">Predloži kategoriju</button>
+      @if (!ucitavanje() && !greska()) {
+        <button mat-flat-button type="button" (click)="otvoriFormu()">Dodaj namirnicu</button>
+      }
+    </div>
+  </header>
+
+  @if (predlogPoslat()) {
+    <p role="status">Predlog kategorije je poslat.</p>
+  }
+
+  @if (ucitavanje()) {
+    <div class="stanje">
+      <mat-spinner diameter="40" />
+    </div>
+  } @else if (greska()) {
+    <div class="stanje">
+      <p>Namirnice trenutno ne mogu da se učitaju.</p>
+      <button mat-stroked-button type="button" (click)="ucitaj()">Pokušaj ponovo</button>
+    </div>
+  } @else if (stavke().length === 0) {
+    <div class="stanje">
+      <p>Još nemaš nijednu namirnicu u evidenciji.</p>
+    </div>
+  } @else {
+    @if (greskaBrisanja()) {
+      <p class="greska">{{ greskaBrisanja() }}</p>
+    }
+    <table mat-table [dataSource]="stavke()" class="tabela">
+      <ng-container matColumnDef="namirnica">
+        <th mat-header-cell *matHeaderCellDef>Namirnica</th>
+        <td mat-cell *matCellDef="let stavka" [style.color]="stavka.namirnica.bojaTeksta">
+          {{ stavka.namirnica.naziv }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="brend">
+        <th mat-header-cell *matHeaderCellDef>Brend</th>
+        <td mat-cell *matCellDef="let stavka">{{ stavka.brend ?? '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="kolicina">
+        <th mat-header-cell *matHeaderCellDef>Količina</th>
+        <td mat-cell *matCellDef="let stavka">{{ kolicina(stavka) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="rokTrajanja">
+        <th mat-header-cell *matHeaderCellDef>Rok trajanja</th>
+        <td mat-cell *matCellDef="let stavka">
+          {{ stavka.rokTrajanja ? (stavka.rokTrajanja | date: 'dd.MM.yyyy.') : '—' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="akcije">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let stavka" class="akcije">
+          <button mat-icon-button type="button" aria-label="Izmeni" (click)="otvoriFormu(stavka)">
+            <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+          </button>
+          <button mat-icon-button type="button" aria-label="Obriši" (click)="obrisi(stavka)">
+            <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="kolone"></tr>
+      <tr mat-row *matRowDef="let red; columns: kolone"></tr>
+    </table>
+  }
+</section>

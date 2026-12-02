@@ -1,0 +1,34 @@
+.traka {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  gap: 8px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.naziv {
+  font: var(--mat-sys-title-large);
+  color: var(--mat-sys-on-secondary-container);
+  text-decoration: none;
+}
+
+.navigacija {
+  display: flex;
+  gap: 4px;
+  margin-left: 16px;
+}
+
+.razmak {
+  flex: 1;
+}
+
+.aktivan {
+  background: var(--mat-sys-surface);
+}
+
+.korisnik {
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+  margin: 0 8px;
+}

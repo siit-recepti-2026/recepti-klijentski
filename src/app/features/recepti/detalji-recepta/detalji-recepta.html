@@ -1,0 +1,185 @@
+<div class="okvir">
+  @switch (stanje()) {
+    @case ('ucitavanje') {
+      <mat-spinner class="spiner" diameter="40" />
+    }
+
+    @case ('prikaz') {
+      @if (recept(); as r) {
+        <article class="recept">
+          <header class="zaglavlje">
+            @if (glavnaFotografija(); as slika) {
+              <img
+                class="glavna"
+                [src]="slika"
+                [alt]="r.naziv"
+                (error)="glavnaNijeUcitana.set(true)"
+              />
+            } @else {
+              <div class="glavna bez-slike">Bez slike</div>
+            }
+
+            <div class="osnovno">
+              <h1 class="naziv">{{ r.naziv }}</h1>
+              <p class="autor">
+                <a [routerLink]="['/profil', r.autor]">{{ r.autor }}</a>
+                · {{ datumObjave() }}
+              </p>
+
+              <ul class="podaci">
+                <li>
+                  <mat-icon fontSet="material-symbols-outlined">star</mat-icon>
+                  {{ ocena() }}
+                </li>
+                <li>
+                  <mat-icon fontSet="material-symbols-outlined">schedule</mat-icon>
+                  {{ vreme() }}
+                </li>
+                <li>
+                  <mat-icon fontSet="material-symbols-outlined">group</mat-icon>
+                  {{ porcije() }}
+                </li>
+              </ul>
+
+              <div class="cipovi">
+                @for (tip of tipovi(); track tip) {
+                  <span class="cip">{{ tip }}</span>
+                }
+              </div>
+
+              <section class="alergeni" aria-label="Alergeni">
+                @if (r.alergeni.length > 0) {
+                  <span class="naslov-alergena">
+                    <mat-icon fontSet="material-symbols-outlined">warning</mat-icon>
+                    Alergeni
+                  </span>
+                  @for (alergen of r.alergeni; track alergen) {
+                    <span class="cip alergen">{{ alergen }}</span>
+                  }
+                } @else {
+                  <span class="bez-alergena">Recept ne sadrži poznate alergene.</span>
+                }
+              </section>
+
+              <ul class="lokacije">
+                @if (r.poreklo; as poreklo) {
+                  <li>
+                    <mat-icon fontSet="material-symbols-outlined">public</mat-icon>
+                    Poreklo: {{ lokacija(poreklo) }}
+                  </li>
+                }
+                <li>
+                  <mat-icon fontSet="material-symbols-outlined">location_on</mat-icon>
+                  Region autora: {{ lokacija(r.regionAutora) }}
+                </li>
+              </ul>
+            </div>
+          </header>
+
+          <div class="sadrzaj">
+            <section class="sastojci kutija">
+              <h2>Sastojci</h2>
+              <p class="napomena">Za {{ porcije() }}</p>
+              <ul>
+                @for (s of r.sastojci; track $index) {
+                  <li>
+                    <span class="kolicina">{{ kolicina(s) }}</span>
+                    <span
+                      class="namirnica"
+                      [class.brendirana]="s.vrsta === 'BRENDIRANA'"
+                      [style.color]="s.vrsta === 'BRENDIRANA' ? s.bojaTeksta : null"
+                      [attr.title]="s.vrsta === 'BRENDIRANA' ? 'Brendirana namirnica' : null"
+                    >
+                      {{ s.naziv }}
+                    </span>
+                  </li>
+                }
+              </ul>
+              @if (imaBrendiranih()) {
+                <p class="napomena">Brendirane namirnice su označene bojom.</p>
+              }
+            </section>
+
+            <section class="koraci">
+              <h2>Priprema</h2>
+              <ol>
+                @for (k of r.koraci; track k.redniBroj) {
+                  <li class="korak kutija">
+                    <span class="redni-broj" aria-hidden="true">{{ k.redniBroj }}</span>
+                    <div class="telo">
+                      @if (k.naslov) {
+                        <h3>{{ k.naslov }}</h3>
+                      }
+                      <p class="opis">{{ k.opis }}</p>
+                      <div class="cipovi">
+                        <span class="cip">{{ tipPripreme(k) }}</span>
+                        @if (k.trajanjeMin) {
+                          <span class="cip">
+                            <mat-icon fontSet="material-symbols-outlined">timer</mat-icon>
+                            {{ trajanje(k.trajanjeMin) }}
+                          </span>
+                        }
+                      </div>
+                      @if (k.fotografije.length > 0) {
+                        <div class="galerija">
+                          @for (f of k.fotografije; track f) {
+                            <img [src]="adresa(f)" [alt]="'Korak ' + k.redniBroj" />
+                          }
+                        </div>
+                      }
+                    </div>
+                  </li>
+                } @empty {
+                  <li class="prazno">Autor još nije dodao korake pripreme.</li>
+                }
+              </ol>
+            </section>
+          </div>
+
+          @if (r.dodatneFotografije.length > 0 || video()) {
+            <section class="mediji">
+              <h2>Fotografije i video</h2>
+              @if (video(); as adresaVidea) {
+                <a mat-stroked-button [href]="adresaVidea" target="_blank" rel="noopener">
+                  <mat-icon fontSet="material-symbols-outlined">play_circle</mat-icon>
+                  Pogledaj video pripreme
+                </a>
+              }
+              @if (r.dodatneFotografije.length > 0) {
+                <div class="galerija">
+                  @for (f of r.dodatneFotografije; track f) {
+                    <img [src]="adresa(f)" [alt]="r.naziv" />
+                  }
+                </div>
+              }
+            </section>
+          }
+
+          @if (r.prica) {
+            <section class="prica kutija">
+              <h2>Priča o receptu</h2>
+              <p>{{ r.prica }}</p>
+            </section>
+          }
+        </article>
+      }
+    }
+
+    @case ('ne-postoji') {
+      <div class="poruka">
+        <mat-icon class="ikonica" fontSet="material-symbols-outlined">search_off</mat-icon>
+        <h2>Recept ne postoji</h2>
+        <p>Možda je uklonjen ili je adresa pogrešna.</p>
+        <a mat-flat-button routerLink="/pocetna">Na početnu</a>
+      </div>
+    }
+
+    @case ('greska') {
+      <div class="poruka">
+        <mat-icon class="ikonica" fontSet="material-symbols-outlined">error</mat-icon>
+        <h2>Recept trenutno ne može da se učita</h2>
+        <p>Pokušajte ponovo za nekoliko trenutaka.</p>
+      </div>
+    }
+  }
+</div>

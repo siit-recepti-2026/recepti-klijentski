@@ -1,0 +1,93 @@
+@if (uspesno()) {
+  <div class="uspeh" role="status">
+    <mat-icon class="ikonica" fontSet="material-symbols-outlined">check_circle</mat-icon>
+    <h2>Lozinka je promenjena</h2>
+    <p>Sledeći put se prijavljujete novom lozinkom. Ostajete prijavljeni i na ovom uređaju.</p>
+    <a mat-flat-button [routerLink]="['/profil', korisnickoIme()]">Nazad na profil</a>
+  </div>
+} @else {
+  <h2>Promena lozinke</h2>
+  <p class="podnaslov">Unesite trenutnu lozinku, pa novu dva puta.</p>
+
+  <form [formGroup]="forma" (ngSubmit)="posalji()" novalidate>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Trenutna lozinka</mat-label>
+      <input
+        matInput
+        [type]="prikaziLozinke() ? 'text' : 'password'"
+        formControlName="staraLozinka"
+        autocomplete="current-password"
+      />
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        (click)="prikaziLozinke.set(!prikaziLozinke())"
+        [attr.aria-label]="prikaziLozinke() ? 'Sakrij lozinke' : 'Prikaži lozinke'"
+      >
+        <mat-icon fontSet="material-symbols-outlined">{{
+          prikaziLozinke() ? 'visibility_off' : 'visibility'
+        }}</mat-icon>
+      </button>
+      @let stara = forma.controls.staraLozinka;
+      @if (stara.hasError('required')) {
+        <mat-error>Trenutna lozinka je obavezna</mat-error>
+      } @else if (stara.hasError('server')) {
+        <mat-error>{{ stara.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Nova lozinka</mat-label>
+      <input
+        matInput
+        [type]="prikaziLozinke() ? 'text' : 'password'"
+        formControlName="novaLozinka"
+        autocomplete="new-password"
+      />
+      <mat-hint>Najmanje 8 karaktera, bar jedno slovo i jedan broj</mat-hint>
+      @let nova = forma.controls.novaLozinka;
+      @if (nova.hasError('required')) {
+        <mat-error>Nova lozinka je obavezna</mat-error>
+      } @else if (nova.hasError('minlength') || nova.hasError('maxlength')) {
+        <mat-error>Lozinka mora imati od 8 do 72 karaktera</mat-error>
+      } @else if (nova.hasError('pattern')) {
+        <mat-error>Lozinka mora sadržati bar jedno slovo i bar jedan broj</mat-error>
+      } @else if (nova.hasError('server')) {
+        <mat-error>{{ nova.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Ponovite novu lozinku</mat-label>
+      <input
+        matInput
+        [type]="prikaziLozinke() ? 'text' : 'password'"
+        formControlName="potvrdaLozinke"
+        autocomplete="new-password"
+      />
+      @let potvrda = forma.controls.potvrdaLozinke;
+      @if (potvrda.hasError('required')) {
+        <mat-error>Ponovite novu lozinku</mat-error>
+      } @else if (potvrda.hasError('nePoklapaSe')) {
+        <mat-error>Lozinke se ne poklapaju</mat-error>
+      }
+    </mat-form-field>
+
+    @if (greska()) {
+      <p class="greska" role="alert">{{ greska() }}</p>
+    }
+
+    <button mat-flat-button type="submit" [disabled]="salje()">
+      @if (salje()) {
+        <mat-spinner diameter="20" />
+      } @else {
+        Promeni lozinku
+      }
+    </button>
+  </form>
+
+  <p class="dole">
+    <a [routerLink]="['/profil', korisnickoIme()]">Odustani i vrati se na profil</a>
+  </p>
+}

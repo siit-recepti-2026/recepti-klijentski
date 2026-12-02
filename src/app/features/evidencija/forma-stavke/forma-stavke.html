@@ -1,0 +1,83 @@
+<h2 mat-dialog-title>{{ stavka ? 'Izmena namirnice' : 'Nova namirnica' }}</h2>
+
+<mat-dialog-content>
+  <form id="forma-stavke" class="forma" [formGroup]="forma" (ngSubmit)="sacuvaj()">
+    <mat-form-field appearance="outline">
+      <mat-label>Namirnica</mat-label>
+      <input matInput formControlName="namirnica" [matAutocomplete]="lista" />
+      <mat-autocomplete
+        #lista="matAutocomplete"
+        [displayWith]="prikazNamirnice"
+        (optionSelected)="izabrana($event.option.value)"
+      >
+        @for (namirnica of ponudjene(); track namirnica.id) {
+          <mat-option [value]="namirnica" [style.color]="namirnica.bojaTeksta">
+            {{ namirnica.naziv }}
+          </mat-option>
+        }
+      </mat-autocomplete>
+      <mat-error>Izaberi namirnicu iz liste</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Brend (nije obavezno)</mat-label>
+      <input matInput formControlName="brend" />
+      <mat-error>Brend može imati najviše 100 karaktera</mat-error>
+    </mat-form-field>
+
+    <div class="red">
+      <mat-form-field appearance="outline">
+        <mat-label>Količina</mat-label>
+        <input matInput type="number" min="0" formControlName="kolicina" />
+        <mat-error>Količina mora biti veća od 0</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Jedinica</mat-label>
+        <mat-select formControlName="mernaJedinica">
+          @for (jedinica of jedinice; track jedinica) {
+            <mat-option [value]="jedinica">{{ naziviJedinica[jedinica] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+    @if (forma.hasError('jedinicaUzKolicinu') && forma.touched) {
+      <p class="greska">Uz količinu izaberi i jedinicu.</p>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Rok trajanja (nije obavezno)</mat-label>
+      <input
+        matInput
+        readonly
+        formControlName="rokTrajanja"
+        [matDatepicker]="kalendar"
+        (click)="kalendar.open()"
+      />
+      @if (forma.controls.rokTrajanja.value) {
+        <button
+          matSuffix
+          mat-icon-button
+          type="button"
+          aria-label="Ukloni rok"
+          (click)="forma.controls.rokTrajanja.setValue(null)"
+        >
+          <mat-icon fontSet="material-symbols-outlined">close</mat-icon>
+        </button>
+      }
+      <mat-datepicker-toggle matSuffix [for]="kalendar" />
+      <mat-datepicker #kalendar />
+    </mat-form-field>
+
+    @if (greska()) {
+      <p class="greska">{{ greska() }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Odustani</button>
+  <button mat-flat-button type="submit" form="forma-stavke" [disabled]="cuvanje()">
+    Sačuvaj
+  </button>
+</mat-dialog-actions>

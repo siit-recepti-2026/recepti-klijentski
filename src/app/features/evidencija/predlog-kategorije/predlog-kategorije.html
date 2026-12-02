@@ -1,0 +1,44 @@
+<h2 mat-dialog-title>Predloži novu kategoriju</h2>
+<mat-dialog-content>
+  @if (namirnice(); as opcije) {
+    @if (opcije.length) {
+      <form id="forma-predloga-kategorije" [formGroup]="forma" (ngSubmit)="posalji()">
+        <mat-form-field appearance="outline">
+          <mat-label>Namirnica</mat-label>
+          <mat-select formControlName="namirnicaId">
+            @for (namirnica of opcije; track namirnica.id) {
+              <mat-option [value]="namirnica.id">{{ namirnica.naziv }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>Izaberi namirnicu.</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Naziv nove kategorije</mat-label>
+          <input matInput formControlName="predlozeniNaziv" maxlength="100" />
+          <mat-error>Unesi naziv kategorije.</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Objašnjenje (nije obavezno)</mat-label>
+          <textarea matInput formControlName="objasnjenje" rows="3" maxlength="1000"></textarea>
+        </mat-form-field>
+      </form>
+    } @else {
+      <p role="status">Nema dostupnih namirnica.</p>
+    }
+  } @else if (greskaNamirnica()) {
+    <p role="alert">Namirnice trenutno ne mogu da se učitaju.</p>
+    <button mat-stroked-button type="button" (click)="ucitajNamirnice()">Pokušaj ponovo</button>
+  } @else {
+    <p role="status">Učitavanje namirnica…</p>
+  }
+  @if (greskaSlanja(); as poruka) {
+    <p role="alert">{{ poruka }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close [disabled]="slanje()">Odustani</button>
+  <button mat-flat-button type="submit" form="forma-predloga-kategorije"
+          [disabled]="slanje() || !namirnice()?.length">
+    {{ slanje() ? 'Slanje…' : 'Pošalji predlog' }}
+  </button>
+</mat-dialog-actions>
