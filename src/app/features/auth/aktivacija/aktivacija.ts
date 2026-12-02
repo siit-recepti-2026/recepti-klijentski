@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormControl, Validators } from '@angular/forms';
+import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { GreskaOdgovor } from '../../../core/models/auth.models';
 import { AuthService } from '../../../core/services/auth.service';
@@ -17,14 +17,15 @@ type Stanje = 'aktiviranje' | 'aktiviran' | 'greska';
 export class Aktivacija implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
+  private readonly fb = inject(FormBuilder);
 
   protected readonly stanje = signal<Stanje>('aktiviranje');
   protected readonly poruka = signal('');
   protected readonly porukaSlanja = signal<string | null>(null);
   protected readonly salje = signal(false);
-  protected readonly email = new FormControl('', {
-    nonNullable: true,
-    validators: [Validators.required, Validators.email],
+  //Forma (a ne samo polje), da bi Enter i dugme slali zahtev preko ngSubmit, bez ponovnog ucitavanja stranice
+  protected readonly forma = this.fb.nonNullable.group({
+    email: ['', [Validators.required, Validators.email]],
   });
 
   ngOnInit(): void {
@@ -47,12 +48,12 @@ export class Aktivacija implements OnInit {
   }
 
   protected posaljiPonovo(): void {
-    if (this.email.invalid) {
-      this.email.markAsTouched();
+    if (this.forma.invalid) {
+      this.forma.markAllAsTouched();
       return;
     }
     this.salje.set(true);
-    this.authService.ponovoPosaljiAktivaciju(this.email.value.trim()).subscribe({
+    this.authService.ponovoPosaljiAktivaciju(this.forma.getRawValue().email.trim()).subscribe({
       next: (odgovor) => {
         this.salje.set(false);
         this.porukaSlanja.set(odgovor.poruka);
