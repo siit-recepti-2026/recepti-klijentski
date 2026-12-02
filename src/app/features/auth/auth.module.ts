@@ -14,10 +14,11 @@ import { AuthRoutingModule } from './auth-routing.module';
 import { Aktivacija } from './aktivacija/aktivacija';
 import { Auth } from './auth';
 import { Prijava } from './prijava/prijava';
+import { PromenaLozinke } from './promena-lozinke/promena-lozinke';
 import { Registracija } from './registracija/registracija';
 
 @NgModule({
-  declarations: [Auth, Registracija, Aktivacija, Prijava],
+  declarations: [Auth, Registracija, Aktivacija, Prijava, PromenaLozinke],
   imports: [
     CommonModule,
     ReactiveFormsModule,

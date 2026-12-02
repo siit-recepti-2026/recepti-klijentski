@@ -7,6 +7,7 @@ import {
   PorukaOdgovor,
   PrijavaOdgovor,
   PrijavaZahtev,
+  PromenaLozinkeZahtev,
   RegistracijaZahtev,
   Sesija,
 } from '../models/auth.models';
@@ -66,6 +67,11 @@ export class AuthService {
       .post<PrijavaOdgovor>(`${environment.apiUrl}/sesija/osvezi`, null)
       .pipe(catchError(() => EMPTY))
       .subscribe((odgovor) => this.sacuvajSesiju(odgovor));
+  }
+
+  //Menja lozinku prijavljenog korisnika; sesija ostaje ista, pa nema ponovne prijave
+  promeniLozinku(zahtev: PromenaLozinkeZahtev): Observable<PorukaOdgovor> {
+    return this.http.put<PorukaOdgovor>(`${environment.apiUrl}/korisnici/ja/lozinka`, zahtev);
   }
 
   odjavi(): void {
