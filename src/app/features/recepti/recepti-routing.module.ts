@@ -1,8 +1,13 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { Recepti } from './recepti';
+import { DetaljiRecepta } from './detalji-recepta/detalji-recepta';
 
-const routes: Routes = [{ path: '', component: Recepti }];
+//Stranica recepta (/recepti/5) je javna, kao i pocetna strana sa koje se do nje dolazi
+const routes: Routes = [
+  { path: '', component: Recepti },
+  { path: ':id', component: DetaljiRecepta },
+];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
