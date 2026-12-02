@@ -4,10 +4,17 @@
       <h1>Moje namirnice</h1>
       <p class="opis">Namirnice koje trenutno imaš kod kuće</p>
     </div>
-    @if (!ucitavanje() && !greska()) {
-      <button mat-flat-button type="button" (click)="otvoriFormu()">Dodaj namirnicu</button>
-    }
+    <div class="akcije-zaglavlja">
+      <button mat-stroked-button type="button" (click)="predloziKategoriju()">Predloži kategoriju</button>
+      @if (!ucitavanje() && !greska()) {
+        <button mat-flat-button type="button" (click)="otvoriFormu()">Dodaj namirnicu</button>
+      }
+    </div>
   </header>
+
+  @if (predlogPoslat()) {
+    <p role="status">Predlog kategorije je poslat.</p>
+  }
 
   @if (ucitavanje()) {
     <div class="stanje">
