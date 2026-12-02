@@ -6,7 +6,7 @@ import { DetaljiRecepta } from './detalji-recepta/detalji-recepta';
 //Stranica recepta (/recepti/5) je javna, kao i pocetna strana sa koje se do nje dolazi
 const routes: Routes = [
   { path: '', component: Recepti },
-  { path: ':id', component: DetaljiRecepta },
+  { path: ':id', component: DetaljiRecepta, title: 'Recept | Recepti' },
 ];
 
 @NgModule({
