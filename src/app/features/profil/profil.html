@@ -35,15 +35,16 @@
                   </p>
                   @if (mojProfil()) {
                     <span class="oznaka">Vaš profil</span>
-                    <button
-                      mat-stroked-button
-                      type="button"
-                      class="izmeni"
-                      (click)="izmena.set(true)"
-                    >
-                      <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
-                      Izmeni profil
-                    </button>
+                    <div class="akcije">
+                      <button mat-stroked-button type="button" (click)="izmena.set(true)">
+                        <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                        Izmeni profil
+                      </button>
+                      <a mat-button routerLink="/auth/promena-lozinke">
+                        <mat-icon fontSet="material-symbols-outlined">lock_reset</mat-icon>
+                        Promeni lozinku
+                      </a>
+                    </div>
                   }
                 </div>
 

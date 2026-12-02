@@ -30,6 +30,12 @@ export interface GreskaOdgovor {
   greske: Record<string, string>;
 }
 
+//Promena lozinke prijavljenog korisnika
+export interface PromenaLozinkeZahtev {
+  staraLozinka: string;
+  novaLozinka: string;
+}
+
 export interface PrijavaZahtev {
   korisnickoImeIliEmail: string;
   lozinka: string;
