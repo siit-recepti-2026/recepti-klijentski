@@ -5,7 +5,9 @@ import { Aktivacija } from './aktivacija/aktivacija';
 import { Auth } from './auth';
 import { Prijava } from './prijava/prijava';
 import { PromenaLozinke } from './promena-lozinke/promena-lozinke';
+import { ResetLozinke } from './reset-lozinke/reset-lozinke';
 import { Registracija } from './registracija/registracija';
+import { ZaboravljenaLozinka } from './zaboravljena-lozinka/zaboravljena-lozinka';
 
 const routes: Routes = [
   {
@@ -16,6 +18,12 @@ const routes: Routes = [
       { path: 'prijava', component: Prijava, title: 'Prijava | Recepti' },
       { path: 'registracija', component: Registracija, title: 'Registracija | Recepti' },
       { path: 'aktivacija', component: Aktivacija, title: 'Aktivacija naloga | Recepti' },
+      {
+        path: 'zaboravljena-lozinka',
+        component: ZaboravljenaLozinka,
+        title: 'Zaboravljena lozinka | Recepti',
+      },
+      { path: 'reset-lozinke', component: ResetLozinke, title: 'Nova lozinka | Recepti' },
       { path: '', pathMatch: 'full', redirectTo: 'prijava' },
     ],
   },

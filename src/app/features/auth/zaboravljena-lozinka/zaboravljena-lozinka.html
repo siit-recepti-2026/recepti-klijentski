@@ -1,0 +1,41 @@
+@if (poslato(); as adresa) {
+  <div class="uspeh" role="status">
+    <mat-icon class="ikonica" fontSet="material-symbols-outlined">mark_email_read</mat-icon>
+    <h2>Proverite email</h2>
+    <p>
+      Ako postoji aktiviran nalog sa adresom <strong>{{ adresa }}</strong>, poslali smo link za
+      postavljanje nove lozinke. Link važi 60 minuta.
+    </p>
+    <a mat-flat-button routerLink="/auth/prijava">Nazad na prijavu</a>
+  </div>
+} @else {
+  <h2>Zaboravljena lozinka</h2>
+  <p class="podnaslov">Unesite email naloga i poslaćemo vam link za postavljanje nove lozinke.</p>
+
+  <form [formGroup]="forma" (ngSubmit)="posalji()" novalidate>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Email</mat-label>
+      <input matInput type="email" formControlName="email" autocomplete="email" />
+      @let email = forma.controls.email;
+      @if (email.hasError('required')) {
+        <mat-error>Email je obavezan</mat-error>
+      } @else if (email.hasError('email') || email.hasError('maxlength')) {
+        <mat-error>Email nije u ispravnom formatu</mat-error>
+      }
+    </mat-form-field>
+
+    @if (greska()) {
+      <p class="greska" role="alert">{{ greska() }}</p>
+    }
+
+    <button mat-flat-button type="submit" [disabled]="salje()">
+      @if (salje()) {
+        <mat-spinner diameter="20" />
+      } @else {
+        Pošalji link
+      }
+    </button>
+  </form>
+
+  <p class="dole">Setili ste se lozinke? <a routerLink="/auth/prijava">Prijavite se</a></p>
+}
