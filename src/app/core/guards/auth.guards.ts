@@ -25,8 +25,10 @@ export const administratorGuard: CanActivateFn = (_route, state) => {
 export const gostGuard: CanActivateFn = (route) => {
   const authService = inject(AuthService);
   const router = inject(Router);
-  //Aktivacija mora da radi i ako je neko drugi trenutno prijavljen u ovom pregledacu
-  if (route.routeConfig?.path === 'aktivacija') {
+  //Aktivacija i reset lozinke moraju da rade i ako je neko trenutno prijavljen u ovom pregledacu,
+  //jer se do njih dolazi linkom iz mejla
+  const putanja = route.routeConfig?.path;
+  if (putanja === 'aktivacija' || putanja === 'reset-lozinke') {
     return true;
   }
   return authService.prijavljen() ? router.createUrlTree(['/pocetna']) : true;

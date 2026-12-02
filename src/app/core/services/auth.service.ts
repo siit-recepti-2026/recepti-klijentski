@@ -50,6 +50,16 @@ export class AuthService {
     return this.http.post<PorukaOdgovor>(`${this.url}/aktivacija/ponovo`, { email });
   }
 
+  //Zaboravljena lozinka: server salje link za postavljanje nove lozinke na email
+  zatraziResetLozinke(email: string): Observable<PorukaOdgovor> {
+    return this.http.post<PorukaOdgovor>(`${this.url}/lozinka/zaboravljena`, { email });
+  }
+
+  //Nova lozinka pomocu tokena iz linka u mejlu
+  resetujLozinku(token: string, novaLozinka: string): Observable<PorukaOdgovor> {
+    return this.http.post<PorukaOdgovor>(`${this.url}/lozinka/reset`, { token, novaLozinka });
+  }
+
   prijavi(zahtev: PrijavaZahtev): Observable<PrijavaOdgovor> {
     return this.http
       .post<PrijavaOdgovor>(`${this.url}/prijava`, zahtev)

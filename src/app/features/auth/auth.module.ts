@@ -15,10 +15,20 @@ import { Aktivacija } from './aktivacija/aktivacija';
 import { Auth } from './auth';
 import { Prijava } from './prijava/prijava';
 import { PromenaLozinke } from './promena-lozinke/promena-lozinke';
+import { ResetLozinke } from './reset-lozinke/reset-lozinke';
 import { Registracija } from './registracija/registracija';
+import { ZaboravljenaLozinka } from './zaboravljena-lozinka/zaboravljena-lozinka';
 
 @NgModule({
-  declarations: [Auth, Registracija, Aktivacija, Prijava, PromenaLozinke],
+  declarations: [
+    Auth,
+    Registracija,
+    Aktivacija,
+    Prijava,
+    PromenaLozinke,
+    ZaboravljenaLozinka,
+    ResetLozinke,
+  ],
   imports: [
     CommonModule,
     ReactiveFormsModule,
