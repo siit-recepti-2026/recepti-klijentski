@@ -30,7 +30,8 @@ const routes: Routes = [
   },
   {
     path: 'prijave',
-    title: 'Prijave | Recepti',
+    title: 'Moje prijave | Recepti',
+    canActivate: [prijavljenGuard],
     loadChildren: () => import('./features/prijave/prijave.module').then((m) => m.PrijaveModule),
   },
   {

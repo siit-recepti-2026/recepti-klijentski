@@ -13,4 +13,14 @@ export class PrijavaSadrzajaService {
   prijavi(zahtev: PrijavaSadrzajaZahtev): Observable<PrijavaSadrzajaOdgovor> {
     return this.http.post<PrijavaSadrzajaOdgovor>(this.url, zahtev);
   }
+
+  //Prijave prijavljenog korisnika, od najnovije
+  moje(): Observable<PrijavaSadrzajaOdgovor[]> {
+    return this.http.get<PrijavaSadrzajaOdgovor[]>(`${this.url}/moje`);
+  }
+
+  //Povlacenje prijave dok je nova; server vraca prijavu sa statusom POVUCENA
+  povuci(id: number): Observable<PrijavaSadrzajaOdgovor> {
+    return this.http.post<PrijavaSadrzajaOdgovor>(`${this.url}/${id}/povlacenje`, null);
+  }
 }
