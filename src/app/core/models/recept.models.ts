@@ -1,5 +1,6 @@
 //Oblici podataka koje server vraca za recepte (isti kao DTO klase na serveru)
 import { MernaJedinica, VrstaNamirnice } from './namirnica.models';
+import { LokacijaZahtev } from './auth.models';
 import { LokacijaOdgovor } from './profil.models';
 
 //Osnovne informacije o receptu za prikaz na kartici recepta
@@ -85,4 +86,51 @@ export interface ReceptDetaljiOdgovor {
   brojOcena: number;
   sastojci: SastojakOdgovor[];
   koraci: KorakOdgovor[];
+}
+
+//Jedna vrednost iz liste tipova (tip jela, obroka ili ishrane)
+export interface TipOdgovor {
+  id: number;
+  naziv: string;
+}
+
+//Aktivni tipovi za izbor u formi recepta
+export interface TipoviReceptaOdgovor {
+  tipoviJela: TipOdgovor[];
+  tipoviObroka: TipOdgovor[];
+  tipoviIshrane: TipOdgovor[];
+}
+
+//Sastojak novog recepta; kolicina i jedinica mogu izostati (npr. so po ukusu)
+export interface SastojakZahtev {
+  namirnicaId: number;
+  kolicina: number | null;
+  mernaJedinica: MernaJedinica | null;
+}
+
+//Korak pripreme; redosled u listi je redosled koraka
+export interface KorakZahtev {
+  naslov: string | null;
+  opis: string;
+  tipPripreme: TipPripreme;
+  trajanjeMin: number | null;
+  fotografijeIds: number[];
+}
+
+//Novi recept. Autor i alergeni se ne salju: server ih odredjuje sam.
+//Fotografije se prvo otpremaju preko POST /api/slike, a ovde idu njihovi id-jevi.
+export interface KreiranjeReceptaZahtev {
+  naziv: string;
+  tipJelaId: number;
+  tipoviObrokaIds: number[];
+  tipoviIshraneIds: number[];
+  brojPorcija: number;
+  ukupnoVremePripremeMin: number;
+  glavnaFotografijaId: number;
+  dodatneFotografijeIds: number[];
+  videoUrl: string | null;
+  prica: string | null;
+  poreklo: LokacijaZahtev | null;
+  sastojci: SastojakZahtev[];
+  koraci: KorakZahtev[];
 }
