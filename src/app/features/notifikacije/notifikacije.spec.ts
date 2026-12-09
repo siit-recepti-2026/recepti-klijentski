@@ -49,6 +49,9 @@ describe('Notifikacije', () => {
     const zahtev = http.expectOne({ url: `${url}/2`, method: 'PATCH' });
     expect(zahtev.request.body).toEqual({ procitana: true });
     zahtev.flush(null, { status: 204, statusText: 'No Content' });
+    http.expectOne(url).flush([
+      { id: 2, naslov: 'Novija', poruka: 'Nova poruka', vremeKreiranja: '2026-11-20T14:00:00', procitana: true },
+    ]);
     fixture.detectChanges();
     expect(stranica.querySelector('li')?.classList.contains('neprocitana')).toBe(false);
     expect(stranica.querySelector('li button')?.textContent).toContain('nepročitanu');
