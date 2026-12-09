@@ -5,6 +5,14 @@ export type VrstaSadrzaja = 'RECEPT' | 'FOTOGRAFIJA';
 
 export type StatusPrijave = 'NOVA' | 'PRIHVACENA' | 'ODBIJENA' | 'POVUCENA';
 
+//Kako se status prijave prikazuje korisniku
+export const NAZIVI_STATUSA: Record<StatusPrijave, string> = {
+  NOVA: 'Nova',
+  PRIHVACENA: 'Prihvaćena',
+  ODBIJENA: 'Odbijena',
+  POVUCENA: 'Povučena',
+};
+
 //Prijavljuje se tacno jedan sadrzaj: recept ili fotografija
 export interface PrijavaSadrzajaZahtev {
   receptId?: number;
