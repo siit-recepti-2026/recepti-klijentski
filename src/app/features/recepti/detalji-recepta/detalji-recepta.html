@@ -8,16 +8,29 @@
       @if (recept(); as r) {
         <article class="recept">
           <header class="zaglavlje">
-            @if (glavnaFotografija(); as slika) {
-              <img
-                class="glavna"
-                [src]="slika"
-                [alt]="r.naziv"
-                (error)="glavnaNijeUcitana.set(true)"
-              />
-            } @else {
-              <div class="glavna bez-slike">Bez slike</div>
-            }
+            <div class="slika">
+              @if (glavnaFotografija(); as slika) {
+                <img
+                  class="glavna"
+                  [src]="slika"
+                  [alt]="r.naziv"
+                  (error)="glavnaNijeUcitana.set(true)"
+                />
+                @if (prijavljen()) {
+                  <button
+                    mat-icon-button
+                    type="button"
+                    class="prijavi-sliku"
+                    aria-label="Prijavi fotografiju"
+                    (click)="prijaviFotografiju(r.glavnaFotografija)"
+                  >
+                    <mat-icon fontSet="material-symbols-outlined">flag</mat-icon>
+                  </button>
+                }
+              } @else {
+                <div class="glavna bez-slike">Bez slike</div>
+              }
+            </div>
 
             <div class="osnovno">
               <h1 class="naziv">{{ r.naziv }}</h1>
@@ -73,6 +86,18 @@
                   Region autora: {{ lokacija(r.regionAutora) }}
                 </li>
               </ul>
+
+              @if (prijavljen()) {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  class="prijavi-recept"
+                  (click)="prijaviRecept(r)"
+                >
+                  <mat-icon fontSet="material-symbols-outlined">flag</mat-icon>
+                  Prijavi recept
+                </button>
+              }
             </div>
           </header>
 
@@ -123,7 +148,20 @@
                       @if (k.fotografije.length > 0) {
                         <div class="galerija">
                           @for (f of k.fotografije; track f.id) {
-                            <img [src]="adresa(f.url)" [alt]="'Korak ' + k.redniBroj" />
+                            <div class="slika">
+                              <img [src]="adresa(f.url)" [alt]="'Korak ' + k.redniBroj" />
+                              @if (prijavljen()) {
+                                <button
+                                  mat-icon-button
+                                  type="button"
+                                  class="prijavi-sliku"
+                                  aria-label="Prijavi fotografiju"
+                                  (click)="prijaviFotografiju(f)"
+                                >
+                                  <mat-icon fontSet="material-symbols-outlined">flag</mat-icon>
+                                </button>
+                              }
+                            </div>
                           }
                         </div>
                       }
@@ -148,7 +186,20 @@
               @if (r.dodatneFotografije.length > 0) {
                 <div class="galerija">
                   @for (f of r.dodatneFotografije; track f.id) {
-                    <img [src]="adresa(f.url)" [alt]="r.naziv" />
+                    <div class="slika">
+                      <img [src]="adresa(f.url)" [alt]="r.naziv" />
+                      @if (prijavljen()) {
+                        <button
+                          mat-icon-button
+                          type="button"
+                          class="prijavi-sliku"
+                          aria-label="Prijavi fotografiju"
+                          (click)="prijaviFotografiju(f)"
+                        >
+                          <mat-icon fontSet="material-symbols-outlined">flag</mat-icon>
+                        </button>
+                      }
+                    </div>
                   }
                 </div>
               }
