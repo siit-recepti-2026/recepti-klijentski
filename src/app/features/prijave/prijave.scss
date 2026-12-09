@@ -1,0 +1,108 @@
+.prijave {
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: 1.5rem clamp(1rem, 4vw, 3rem);
+}
+
+.zaglavlje {
+  margin-bottom: 1.5rem;
+}
+
+h1 {
+  margin: 0;
+  font: var(--mat-sys-headline-medium);
+  color: var(--mat-sys-on-surface);
+}
+
+.opis {
+  margin: 0.25rem 0 0;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.tabela {
+  width: 100%;
+}
+
+.recept {
+  color: var(--mat-sys-primary);
+  font-weight: 500;
+}
+
+.fotografija {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  img {
+    width: 3.5rem;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+}
+
+.razlog {
+  max-width: 22rem;
+  white-space: pre-line;
+}
+
+.datum,
+.akcije {
+  white-space: nowrap;
+}
+
+.akcije {
+  width: 1%;
+  text-align: end;
+}
+
+//Status kao mali "cip"; boja zavisi od statusa
+.status {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font: var(--mat-sys-label-large);
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.status.nova {
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.status.prihvacena {
+  background: #dcedc8;
+  color: #1b5e20;
+}
+
+.status.odbijena {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.razlog-odbijanja {
+  margin: 0.25rem 0 0;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.greska {
+  margin: 0 0 1rem;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-error);
+}
+
+.stanje {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 3rem 1rem;
+  font: var(--mat-sys-body-large);
+  color: var(--mat-sys-on-surface-variant);
+
+  p {
+    margin: 0;
+  }
+}

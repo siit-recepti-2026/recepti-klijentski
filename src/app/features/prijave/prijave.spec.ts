@@ -1,5 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { RouterModule } from '@angular/router';
 import { Prijave } from './prijave';
+import { PrijaveModule } from './prijave.module';
 
 describe('Prijave', () => {
   let component: Prijave;
@@ -7,7 +11,8 @@ describe('Prijave', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [Prijave],
+      imports: [PrijaveModule, RouterModule.forRoot([])],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Prijave);
