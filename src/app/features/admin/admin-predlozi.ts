@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import {
-  AfterViewInit, Component, DestroyRef, ViewChild, computed, inject, input, output, signal,
+  AfterViewInit, Component, DestroyRef, ElementRef, Injector, OnChanges, SimpleChanges, ViewChild, afterNextRender,
+  computed, inject, input, output, signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, Validators } from '@angular/forms';
@@ -33,16 +34,19 @@ interface Predlog {
   styleUrl: './admin-predlozi.scss',
   providers: [MatPaginatorIntl],
 })
-export class AdminPredlozi implements AfterViewInit {
+export class AdminPredlozi implements AfterViewInit, OnChanges {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly url = `${environment.apiUrl}/admin/predlozi-kategorija`;
 
   readonly kategorije = input.required<StavkaPregleda[]>();
+  readonly povezanPredlog = input<number | null>(null);
   readonly kategorijePromenjene = output<void>();
 
   @ViewChild(MatSort) private sortiranje!: MatSort;
   @ViewChild(MatPaginator) private stranice!: MatPaginator;
+  @ViewChild('detalji') private detalji?: ElementRef<HTMLElement>;
 
   protected readonly kolone = ['element', 'predlozeniNaziv', 'podnosilac', 'datumPodnosenja', 'status', 'akcije'];
   protected readonly predlozi = new MatTableDataSource<Predlog>();
@@ -50,6 +54,7 @@ export class AdminPredlozi implements AfterViewInit {
   protected readonly ucitavanje = signal(true);
   protected readonly slanje = signal(false);
   protected readonly greskaUcitavanja = signal(false);
+  protected readonly greskaLinka = signal(false);
   protected readonly greskaOdluke = signal('');
   protected readonly sacuvano = signal(false);
   protected readonly alternativneKategorije = computed(() => {
@@ -81,13 +86,22 @@ export class AdminPredlozi implements AfterViewInit {
     this.predlozi.paginator = this.stranice;
   }
 
+  ngOnChanges(promene: SimpleChanges): void {
+    if (promene['povezanPredlog'] && !this.ucitavanje() && !this.greskaUcitavanja()) {
+      this.otvoriPovezanPredlog();
+    }
+  }
+
   protected ucitaj(): void {
     this.ucitavanje.set(true);
     this.greskaUcitavanja.set(false);
     this.http.get<Predlog[]>(this.url)
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.ucitavanje.set(false)))
       .subscribe({
-        next: (predlozi) => this.predlozi.data = predlozi,
+        next: (predlozi) => {
+          this.predlozi.data = predlozi;
+          this.otvoriPovezanPredlog();
+        },
         error: () => this.greskaUcitavanja.set(true),
       });
   }
@@ -98,10 +112,29 @@ export class AdminPredlozi implements AfterViewInit {
   }
 
   protected otvori(predlog: Predlog): void {
+    this.greskaLinka.set(false);
     this.otvoren.set(predlog);
     this.greskaOdluke.set('');
     this.sacuvano.set(false);
     this.forma.reset();
+  }
+
+  private otvoriPovezanPredlog(): void {
+    const id = this.povezanPredlog();
+    this.greskaLinka.set(false);
+    if (id === null || this.otvoren()?.id === id) return;
+
+    const predlog = this.predlozi.data.find((p) => p.id === id);
+    if (!predlog) {
+      this.otvoren.set(null);
+      this.greskaLinka.set(true);
+      return;
+    }
+    this.otvori(predlog);
+    afterNextRender(() => {
+      this.detalji?.nativeElement.focus();
+      this.detalji?.nativeElement.scrollIntoView?.({ block: 'nearest' });
+    }, { injector: this.injector });
   }
 
   protected statusTekst(predlog: Predlog): string {

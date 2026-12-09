@@ -12,7 +12,8 @@ import { MatSortHarness } from '@angular/material/sort/testing';
 import { MatTableHarness } from '@angular/material/table/testing';
 import { MAT_TABS_CONFIG } from '@angular/material/tabs';
 import { MatTabGroupHarness } from '@angular/material/tabs/testing';
-import { of } from 'rxjs';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { BehaviorSubject, of } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { AdminPregledService } from './admin-pregled.service';
@@ -22,8 +23,10 @@ import { Admin } from './admin';
 describe('Admin', () => {
   let fixture: ComponentFixture<Admin>;
   let loader: HarnessLoader;
+  let parametri: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
   beforeEach(async () => {
+    parametri = new BehaviorSubject(convertToParamMap({}));
     const kategorijeNamirnica = Array.from({ length: 12 }, (_, index) => ({
       id: index + 1,
       naziv: `Kategorija ${String(index + 1).padStart(2, '0')}`,
@@ -36,6 +39,7 @@ describe('Admin', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { queryParamMap: parametri } },
         { provide: MAT_TABS_CONFIG, useValue: { animationDuration: '0ms' } },
         {
           provide: AdminPregledService,
@@ -66,6 +70,22 @@ describe('Admin', () => {
     fixture = TestBed.createComponent(Admin);
     fixture.detectChanges();
     loader = TestbedHarnessEnvironment.loader(fixture);
+  });
+
+  it('otvara tačan predlog iz linka u notifikaciji', async () => {
+    parametri.next(convertToParamMap({ predlog: '41' }));
+    const tabs = await loader.getHarness(MatTabGroupHarness);
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne(`${environment.apiUrl}/admin/predlozi-kategorija`).flush([{
+      id: 41, element: 'Jabuka', predlozeniNaziv: 'Nova kategorija',
+      podnosilac: 'korisnik', datumPodnosenja: '2026-12-01T10:00:00', status: 'NA_CEKANJU',
+    }]);
+
+    const tab = await tabs.getSelectedTab();
+    expect(await tab.getLabel()).toBe('Predlozi kategorija');
+    expect((fixture.nativeElement as HTMLElement).querySelector('#naslov-odluke')?.textContent)
+      .toBe('Nova kategorija');
+    http.verify();
   });
 
   it('u administraciji učitava predloge i šalje izabranu alternativnu kategoriju', async () => {

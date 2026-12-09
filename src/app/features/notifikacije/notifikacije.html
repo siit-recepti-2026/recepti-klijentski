@@ -18,6 +18,13 @@
             <p>{{ notifikacija.poruka }}</p>
             <div class="status-notifikacije">
               <span>{{ notifikacija.procitana ? 'Pročitana' : 'Nepročitana' }}</span>
+              @if (notifikacija.idSadrzaja; as id) {
+                @if (notifikacija.tip === 'NOVI_PREDLOG') {
+                  <a mat-button routerLink="/admin" [queryParams]="{ predlog: id }">Otvori predlog</a>
+                } @else if (notifikacija.tip === 'ODLUKA_O_PREDLOGU') {
+                  <a mat-button [routerLink]="['/notifikacije/predlog', id]">Otvori odluku</a>
+                }
+              }
               <button mat-stroked-button type="button" [disabled]="menjamStatus().has(notifikacija.id)"
                       (click)="promeniStatus(notifikacija)">
                 Označi kao {{ notifikacija.procitana ? 'nepročitanu' : 'pročitanu' }}
