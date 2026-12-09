@@ -43,3 +43,17 @@ li p {
   margin: 0.5rem 0 0;
   white-space: pre-wrap;
 }
+
+.neprocitana h2 {
+  font-weight: 700;
+}
+
+.status-notifikacije {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+  font: var(--mat-sys-body-small);
+}

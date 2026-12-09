@@ -25,8 +25,8 @@ describe('Notifikacije', () => {
 
   it('prikazuje naslove, poruke i vreme redom kako je server vratio', () => {
     http.expectOne({ url, method: 'GET' }).flush([
-      { id: 2, naslov: 'Novija', poruka: 'Nova poruka', vremeKreiranja: '2026-11-20T14:00:00' },
-      { id: 1, naslov: 'Ranija', poruka: 'Stara poruka', vremeKreiranja: '2026-11-20T09:00:00' },
+      { id: 2, naslov: 'Novija', poruka: 'Nova poruka', vremeKreiranja: '2026-11-20T14:00:00', procitana: false },
+      { id: 1, naslov: 'Ranija', poruka: 'Stara poruka', vremeKreiranja: '2026-11-20T09:00:00', procitana: true },
     ]);
     fixture.detectChanges();
 
@@ -37,6 +37,21 @@ describe('Notifikacije', () => {
     expect(stranica.querySelector('li p')?.textContent).toBe('Nova poruka');
     expect(stranica.querySelector('time')?.getAttribute('datetime')).toBe('2026-11-20T14:00:00');
     expect(stranica.querySelector('time')?.textContent).toContain('20.11.2026. 14:00');
+  });
+
+  it('menja oznaku pročitanosti posle potvrde servera', () => {
+    http.expectOne(url).flush([
+      { id: 2, naslov: 'Novija', poruka: 'Nova poruka', vremeKreiranja: '2026-11-20T14:00:00', procitana: false },
+    ]);
+    fixture.detectChanges();
+    const stranica: HTMLElement = fixture.nativeElement;
+    stranica.querySelector<HTMLButtonElement>('li button')?.click();
+    const zahtev = http.expectOne({ url: `${url}/2`, method: 'PATCH' });
+    expect(zahtev.request.body).toEqual({ procitana: true });
+    zahtev.flush(null, { status: 204, statusText: 'No Content' });
+    fixture.detectChanges();
+    expect(stranica.querySelector('li')?.classList.contains('neprocitana')).toBe(false);
+    expect(stranica.querySelector('li button')?.textContent).toContain('nepročitanu');
   });
 
   it('prikazuje praznu listu posle uspešnog ponovnog učitavanja', () => {
