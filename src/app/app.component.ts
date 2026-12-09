@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from './core/services/auth.service';
+import { NotifikacijeUzivo } from './core/services/notifikacije-uzivo';
 
 @Component({
   selector: 'app-root',
@@ -11,6 +12,10 @@ import { AuthService } from './core/services/auth.service';
 export class App {
   protected readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+
+  constructor() {
+    inject(NotifikacijeUzivo);
+  }
 
   protected odjavi(): void {
     this.authService.odjavi();
