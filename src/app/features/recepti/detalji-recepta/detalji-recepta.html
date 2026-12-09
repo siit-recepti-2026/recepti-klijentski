@@ -122,8 +122,8 @@
                       </div>
                       @if (k.fotografije.length > 0) {
                         <div class="galerija">
-                          @for (f of k.fotografije; track f) {
-                            <img [src]="adresa(f)" [alt]="'Korak ' + k.redniBroj" />
+                          @for (f of k.fotografije; track f.id) {
+                            <img [src]="adresa(f.url)" [alt]="'Korak ' + k.redniBroj" />
                           }
                         </div>
                       }
@@ -147,8 +147,8 @@
               }
               @if (r.dodatneFotografije.length > 0) {
                 <div class="galerija">
-                  @for (f of r.dodatneFotografije; track f) {
-                    <img [src]="adresa(f)" [alt]="r.naziv" />
+                  @for (f of r.dodatneFotografije; track f.id) {
+                    <img [src]="adresa(f.url)" [alt]="r.naziv" />
                   }
                 </div>
               }

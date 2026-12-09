@@ -42,7 +42,7 @@ export class DetaljiRecepta {
   protected readonly glavnaNijeUcitana = signal(false);
 
   protected readonly glavnaFotografija = computed(() => {
-    const putanja = this.recept()?.glavnaFotografija;
+    const putanja = this.recept()?.glavnaFotografija.url;
     return putanja && !this.glavnaNijeUcitana() ? this.adresa(putanja) : null;
   });
 
