@@ -7,13 +7,19 @@ export interface SistemskaNotifikacija {
   naslov: string;
   poruka: string;
   vremeKreiranja: string;
+  procitana: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
 export class NotifikacijeService {
   private readonly http = inject(HttpClient);
+  private readonly url = `${environment.apiUrl}/notifikacije`;
 
   moje() {
-    return this.http.get<SistemskaNotifikacija[]>(`${environment.apiUrl}/notifikacije`);
+    return this.http.get<SistemskaNotifikacija[]>(this.url);
+  }
+
+  promeniStatus(id: number, procitana: boolean) {
+    return this.http.patch<void>(`${this.url}/${id}`, { procitana });
   }
 }
