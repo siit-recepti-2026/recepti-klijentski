@@ -1,7 +1,7 @@
 //Oblici podataka koje server vraca za recepte (isti kao DTO klase na serveru)
 import { MernaJedinica, VrstaNamirnice } from './namirnica.models';
 import { LokacijaZahtev } from './auth.models';
-import { LokacijaOdgovor } from './profil.models';
+import { LokacijaOdgovor, SlikaOdgovor } from './profil.models';
 
 //Osnovne informacije o receptu za prikaz na kartici recepta
 export interface ReceptKarticaOdgovor {
@@ -61,7 +61,7 @@ export interface KorakOdgovor {
   opis: string;
   tipPripreme: TipPripreme;
   trajanjeMin: number | null;
-  fotografije: string[];
+  fotografije: SlikaOdgovor[];
 }
 
 //Svi podaci recepta za stranicu recepta
@@ -76,8 +76,8 @@ export interface ReceptDetaljiOdgovor {
   alergeni: string[];
   brojPorcija: number;
   ukupnoVremePripremeMin: number;
-  glavnaFotografija: string;
-  dodatneFotografije: string[];
+  glavnaFotografija: SlikaOdgovor;
+  dodatneFotografije: SlikaOdgovor[];
   videoUrl: string | null;
   prica: string | null;
   poreklo: LokacijaOdgovor | null;

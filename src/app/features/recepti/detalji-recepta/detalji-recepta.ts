@@ -1,11 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
 import { NAZIVI_JEDINICA } from '../../../core/models/namirnica.models';
-import { LokacijaOdgovor } from '../../../core/models/profil.models';
+import { LokacijaOdgovor, SlikaOdgovor } from '../../../core/models/profil.models';
 import {
   KorakOdgovor,
   NAZIVI_TIPOVA_PRIPREME,
@@ -14,6 +14,10 @@ import {
 } from '../../../core/models/recept.models';
 import { ReceptService } from '../../../core/services/recept.service';
 import { ADRESA_SERVERA } from '../../../core/services/slika.service';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { AuthService } from '../../../core/services/auth.service';
+import { DijalogPrijave, PodaciDijalogaPrijave } from '../dijalog-prijave/dijalog-prijave';
 
 type Stanje = 'ucitavanje' | 'prikaz' | 'ne-postoji' | 'greska';
 
@@ -36,13 +40,19 @@ export class DetaljiRecepta {
   private readonly route = inject(ActivatedRoute);
   private readonly receptService = inject(ReceptService);
   private readonly naslov = inject(Title);
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly destroyRef = inject(DestroyRef);
+
+  //Prijava sadrzaja je samo za prijavljene korisnike (S2-11)
+  protected readonly prijavljen = inject(AuthService).prijavljen;
 
   protected readonly stanje = signal<Stanje>('ucitavanje');
   protected readonly recept = signal<ReceptDetaljiOdgovor | null>(null);
   protected readonly glavnaNijeUcitana = signal(false);
 
   protected readonly glavnaFotografija = computed(() => {
-    const putanja = this.recept()?.glavnaFotografija;
+    const putanja = this.recept()?.glavnaFotografija.url;
     return putanja && !this.glavnaNijeUcitana() ? this.adresa(putanja) : null;
   });
 
@@ -116,6 +126,38 @@ export class DetaljiRecepta {
           if (status === 404) {
             this.naslov.setTitle('Recept ne postoji | Recepti');
           }
+        }
+      });
+  }
+
+
+  protected prijaviRecept(recept: ReceptDetaljiOdgovor): void {
+    this.prijavi({ naslov: 'Prijava recepta', opis: recept.naziv, receptId: recept.id });
+  }
+
+  protected prijaviFotografiju(fotografija: SlikaOdgovor): void {
+    this.prijavi({
+      naslov: 'Prijava fotografije',
+      opis: `Fotografija iz recepta „${this.recept()?.naziv}“`,
+      slika: this.adresa(fotografija.url),
+      fotografijaId: fotografija.id,
+    });
+  }
+
+  //Dijalog salje prijavu; posle uspesnog slanja korisnik dobija potvrdu
+  private prijavi(podaci: PodaciDijalogaPrijave): void {
+    this.dialog
+      .open<DijalogPrijave, PodaciDijalogaPrijave, boolean>(DijalogPrijave, {
+        data: podaci,
+        width: '32rem',
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((poslato) => {
+        if (poslato) {
+          this.snackBar.open('Prijava je poslata. Administrator će je pregledati.', 'U redu', {
+            duration: 5000,
+          });
         }
       });
   }

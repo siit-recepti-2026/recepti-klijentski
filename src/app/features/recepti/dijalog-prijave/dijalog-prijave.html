@@ -1,0 +1,38 @@
+<h2 mat-dialog-title>{{ podaci.naslov }}</h2>
+
+<mat-dialog-content>
+  <form id="forma-prijave" class="forma" [formGroup]="forma" (ngSubmit)="posalji()">
+    <div class="sadrzaj">
+      @if (podaci.slika) {
+        <img [src]="podaci.slika" alt="Fotografija koja se prijavljuje" />
+      }
+      <p>{{ podaci.opis }}</p>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Razlog prijave</mat-label>
+      <textarea
+        matInput
+        rows="4"
+        formControlName="razlog"
+        [maxlength]="maksDuzina"
+        placeholder="Zašto je ovaj sadržaj neprikladan?"
+      ></textarea>
+      <mat-hint align="end">{{ forma.controls.razlog.value.length }} / {{ maksDuzina }}</mat-hint>
+      <mat-error>Razlog prijave je obavezan</mat-error>
+    </mat-form-field>
+
+    <p class="napomena">Administrator će pregledati prijavu. Status prati u „Moje prijave“.</p>
+
+    @if (greska()) {
+      <p class="greska">{{ greska() }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Odustani</button>
+  <button mat-flat-button type="submit" form="forma-prijave" [disabled]="slanje()">
+    Pošalji prijavu
+  </button>
+</mat-dialog-actions>

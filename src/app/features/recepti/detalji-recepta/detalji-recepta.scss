@@ -56,6 +56,23 @@ mat-icon {
   display: block;
 }
 
+//Fotografija sa dugmetom za prijavu u gornjem desnom uglu
+.slika {
+  position: relative;
+}
+
+.prijavi-sliku {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: color-mix(in srgb, var(--mat-sys-surface) 85%, transparent);
+  color: var(--mat-sys-on-surface);
+}
+
+.prijavi-recept {
+  align-self: flex-start;
+}
+
 .bez-slike {
   display: grid;
   place-items: center;
