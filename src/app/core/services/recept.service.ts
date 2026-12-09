@@ -2,7 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ReceptDetaljiOdgovor, ReceptKarticaOdgovor } from '../models/recept.models';
+import {
+  KreiranjeReceptaZahtev,
+  ReceptDetaljiOdgovor,
+  ReceptKarticaOdgovor,
+  TipoviReceptaOdgovor,
+} from '../models/recept.models';
 
 //Pozivi servera za recepte
 @Injectable({ providedIn: 'root' })
@@ -28,5 +33,15 @@ export class ReceptService {
   //Svi podaci jednog recepta za stranicu recepta (dostupno i bez prijave)
   detalji(id: number): Observable<ReceptDetaljiOdgovor> {
     return this.http.get<ReceptDetaljiOdgovor>(`${this.url}/${id}`);
+  }
+
+  //Novi recept prijavljenog korisnika; odgovor su detalji sacuvanog recepta
+  kreiraj(zahtev: KreiranjeReceptaZahtev): Observable<ReceptDetaljiOdgovor> {
+    return this.http.post<ReceptDetaljiOdgovor>(this.url, zahtev);
+  }
+
+  //Aktivni tipovi jela, obroka i ishrane za izbor u formi
+  tipovi(): Observable<TipoviReceptaOdgovor> {
+    return this.http.get<TipoviReceptaOdgovor>(`${environment.apiUrl}/tipovi-recepta`);
   }
 }

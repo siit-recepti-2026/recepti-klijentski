@@ -36,6 +36,10 @@
                   @if (mojProfil()) {
                     <span class="oznaka">Vaš profil</span>
                     <div class="akcije">
+                      <a mat-flat-button routerLink="/recepti/novi">
+                        <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+                        Novi recept
+                      </a>
                       <button mat-stroked-button type="button" (click)="izmena.set(true)">
                         <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
                         Izmeni profil

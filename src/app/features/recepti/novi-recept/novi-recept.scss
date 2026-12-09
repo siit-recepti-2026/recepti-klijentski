@@ -1,0 +1,169 @@
+.okvir {
+  display: flex;
+  justify-content: center;
+  padding: 32px 16px 48px;
+}
+
+.sadrzaj {
+  width: 100%;
+  max-width: 880px;
+}
+
+.naslov {
+  margin: 0 0 16px;
+  font: var(--mat-sys-headline-medium);
+}
+
+.spiner {
+  margin: 48px auto;
+}
+
+mat-stepper {
+  background: transparent;
+}
+
+.forma {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+}
+
+.red {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+
+  > mat-form-field {
+    flex: 1 1 200px;
+  }
+}
+
+//Safari prikazuje strelice za broj odmah uz polje, pa "min" dobija malo razmaka
+[matTextSuffix] {
+  margin-left: 8px;
+}
+
+.napomena {
+  margin: 0 0 8px;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.sastojak {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 12px;
+
+  .namirnica {
+    flex: 3 1 220px;
+  }
+
+  .kolicina {
+    flex: 1 1 100px;
+  }
+
+  .jedinica {
+    flex: 1 1 120px;
+  }
+
+  > button {
+    margin-top: 8px;
+  }
+
+  .greska {
+    flex-basis: 100%;
+    margin: -12px 0 8px;
+  }
+}
+
+.korak {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px 20px;
+  margin-bottom: 8px;
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container-low);
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+
+.zaglavlje-koraka {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-title-medium);
+  }
+
+  .razmak {
+    flex: 1;
+  }
+}
+
+.grupa {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-title-medium);
+  }
+
+  .opciono {
+    font: var(--mat-sys-body-medium);
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.greska {
+  margin: 0;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-error);
+}
+
+.poruka-greske {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+
+  p {
+    margin: 0;
+  }
+
+  .detalj {
+    margin-top: 4px;
+    font: var(--mat-sys-body-small);
+  }
+
+  button {
+    margin-top: 8px;
+  }
+}
+
+.akcije {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+
+  button[type='submit'] {
+    min-width: 140px;
+  }
+}
+
+@media (max-width: 600px) {
+  .okvir {
+    padding: 16px 8px 32px;
+  }
+
+  .korak {
+    padding: 12px;
+  }
+}

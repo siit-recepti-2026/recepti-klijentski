@@ -1,0 +1,53 @@
+@if (slike().length > 0 || otpremanje() > 0) {
+  <div class="slike">
+    @for (slika of slike(); track slika.id) {
+      <figure class="slika">
+        <img [src]="adresa(slika)" alt="Izabrana fotografija" />
+        <button
+          mat-mini-fab
+          type="button"
+          class="ukloni"
+          aria-label="Ukloni fotografiju"
+          [disabled]="onemoguceno()"
+          (click)="ukloni(slika)"
+        >
+          <mat-icon fontSet="material-symbols-outlined">close</mat-icon>
+        </button>
+      </figure>
+    }
+    @for (broj of cekaju(); track broj) {
+      <div class="slika ucitava">
+        <mat-spinner diameter="28" />
+      </div>
+    }
+  </div>
+}
+
+@if (mozeJos()) {
+  <div
+    class="zona"
+    [class.preko]="prevlacenje()"
+    (dragover)="preko($event)"
+    (dragleave)="napusteno()"
+    (drop)="spusteno($event)"
+  >
+    <mat-icon fontSet="material-symbols-outlined">add_photo_alternate</mat-icon>
+    <span>{{ tekst() }}</span>
+    <input
+      #izbor
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      hidden
+      [multiple]="max() > 1"
+      (change)="izabrane($event)"
+    />
+    <button mat-stroked-button type="button" [disabled]="onemoguceno()" (click)="izbor.click()">
+      Izaberi {{ max() > 1 ? 'slike' : 'sliku' }}
+    </button>
+    <span class="napomena">jpg, png ili webp, najviše 5 MB</span>
+  </div>
+}
+
+@if (greska()) {
+  <p class="greska" role="alert">{{ greska() }}</p>
+}
