@@ -2,7 +2,8 @@
   <h1 id="naslov-admina">Tipovi, kategorije i alergeni</h1>
 
   @if (pregled(); as podaci) {
-    <mat-tab-group [preserveContent]="true">
+    <mat-tab-group [preserveContent]="true" [selectedIndex]="izabraniTab()"
+                   (selectedIndexChange)="izabraniTab.set($event)">
       @for (tabela of tabele; track tabela.kljuc) {
         <mat-tab [label]="tabela.naslov">
           <ng-template matTabContent>
@@ -25,6 +26,7 @@
         <ng-template matTabContent>
           <app-admin-predlozi
             [kategorije]="podaci.kategorijeNamirnica"
+            [povezanPredlog]="povezanPredlog()"
             (kategorijePromenjene)="ucitaj()"
           />
         </ng-template>

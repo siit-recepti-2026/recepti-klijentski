@@ -8,6 +8,8 @@ export interface SistemskaNotifikacija {
   poruka: string;
   vremeKreiranja: string;
   procitana: boolean;
+  tip: string;
+  idSadrzaja: number | null;
 }
 
 @Injectable({ providedIn: 'root' })
