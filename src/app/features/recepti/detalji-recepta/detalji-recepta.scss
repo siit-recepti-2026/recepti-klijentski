@@ -61,6 +61,22 @@ mat-icon {
   position: relative;
 }
 
+//Fotografija na koju se doslo sa prijave kratko dobije okvir, pa se vrati u normalu (S2-13)
+.slika.istaknuta {
+  border-radius: 12px;
+  animation: istaknuta 3s ease-out;
+}
+
+@keyframes istaknuta {
+  0%,
+  40% {
+    box-shadow: 0 0 0 4px var(--mat-sys-primary);
+  }
+  100% {
+    box-shadow: 0 0 0 4px transparent;
+  }
+}
+
 .prijavi-sliku {
   position: absolute;
   top: 6px;

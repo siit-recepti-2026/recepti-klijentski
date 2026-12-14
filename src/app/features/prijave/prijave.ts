@@ -29,6 +29,7 @@ export class Prijave {
   protected readonly greskaPovlacenja = signal<string | null>(null);
 
   protected readonly kolone = ['sadrzaj', 'razlog', 'datum', 'status', 'akcije'];
+  protected readonly parametriMesta = parametriMesta;
 
   constructor() {
     this.ucitaj();
