@@ -1,8 +1,10 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ReceptKarticaOdgovor } from '../../core/models/recept.models';
 import { AuthService } from '../../core/services/auth.service';
 import { ReceptService } from '../../core/services/recept.service';
+
 
 type Prikaz = 'popularni' | 'najnoviji' | 'moguZaPripremu';
 
@@ -36,7 +38,11 @@ export class Pocetna {
   private readonly receptService = inject(ReceptService);
   protected readonly prijavljen = inject(AuthService).prijavljen;
 
-  protected readonly prikaz = signal<Prikaz>('popularni');
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  //Prikaz se cuva u adresi (/pocetna?prikaz=najnoviji), pa se posle povratka sa recepta otvara isti prikaz
+  protected readonly prikaz = signal<Prikaz>(this.prikazIzAdrese());
   protected readonly recepti = signal<ReceptKarticaOdgovor[]>([]);
   protected readonly ucitavanje = signal(true);
   protected readonly greska = signal(false);
@@ -56,6 +62,12 @@ export class Pocetna {
       return;
     }
     this.prikaz.set(prikaz);
+    //replaceUrl: promena prikaza ne pravi novi korak u istoriji, pa "nazad" i dalje vodi sa pocetne
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { prikaz: prikaz === 'popularni' ? null : prikaz },
+      replaceUrl: true,
+    });
 
     const sacuvani = this.ucitano.get(prikaz);
     if (sacuvani) {
@@ -87,6 +99,15 @@ export class Pocetna {
         this.ucitavanje.set(false);
       },
     });
+  }
+
+  //Nepoznata vrednost, ili "mogu da pripremim" za neprijavljenog, vraca podrazumevani prikaz
+  private prikazIzAdrese(): Prikaz {
+    const prikaz = this.route.snapshot.queryParamMap.get('prikaz');
+    if (prikaz === 'najnoviji' || (prikaz === 'moguZaPripremu' && this.prijavljen())) {
+      return prikaz;
+    }
+    return 'popularni';
   }
 
   private zahtevZa(prikaz: Prikaz): Observable<ReceptKarticaOdgovor[]> {
