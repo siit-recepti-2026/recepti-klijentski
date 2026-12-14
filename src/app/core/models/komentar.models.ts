@@ -7,6 +7,7 @@ export interface KomentarOdgovor {
   id: number;
   tekst: string;
   autor: string;
+  autorSlika: string | null;
   datumObjave: string;
   datumIzmene: string | null;
   roditeljId: number | null;

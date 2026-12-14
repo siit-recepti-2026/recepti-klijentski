@@ -1,57 +1,80 @@
 <article class="komentar">
-  <header class="zaglavlje">
-    <span class="autor">{{ komentar().autor }}</span>
-    <span class="datum">{{ komentar().datumObjave | date: 'dd.MM.yyyy. HH:mm' }}</span>
-    @if (komentar().datumIzmene) {
-      <span class="izmenjeno">(izmenjeno)</span>
+  <a
+    class="avatar-veza"
+    [routerLink]="['/profil', komentar().autor]"
+    [attr.aria-label]="'Profil korisnika ' + komentar().autor"
+  >
+    @if (slika(); as adresa) {
+      <img class="avatar" [src]="adresa" alt="" (error)="greskaSlike()" />
+    } @else {
+      <span class="avatar bez-slike" aria-hidden="true">{{ inicijal() }}</span>
     }
-  </header>
+  </a>
 
-  @if (rezim() === 'izmena') {
-    <ng-container [ngTemplateOutlet]="forma" />
-  } @else {
-    <p class="tekst">{{ komentar().tekst }}</p>
-
-    @if (prijavljen()) {
-      <div class="akcije">
-        <button mat-button type="button" (click)="otvoriOdgovor()">
-          <mat-icon fontSet="material-symbols-outlined">reply</mat-icon>
-          Odgovori
-        </button>
-        @if (mojKomentar()) {
-          <button mat-button type="button" (click)="otvoriIzmenu()">
-            <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
-            Izmeni
-          </button>
-          <button mat-button type="button" (click)="obrisi()">
-            <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
-            Obriši
-          </button>
-        } @else {
-          <button mat-button type="button" (click)="prijavi()">
-            <mat-icon fontSet="material-symbols-outlined">flag</mat-icon>
-            Prijavi
-          </button>
-        }
-      </div>
-    }
-  }
-
-  @if (rezim() === 'odgovor') {
-    <ng-container [ngTemplateOutlet]="forma" />
-  }
-
-  @if (komentar().odgovori.length > 0) {
-    <div class="odgovori">
-      @for (odgovor of komentar().odgovori; track odgovor.id) {
-        <app-komentar-stavka
-          [komentar]="odgovor"
-          [receptId]="receptId()"
-          (promena)="promena.emit()"
-        />
+  <div class="telo">
+    <header class="zaglavlje">
+      <a class="autor" [routerLink]="['/profil', komentar().autor]">{{ komentar().autor }}</a>
+      <span class="datum">{{ komentar().datumObjave | date: 'dd.MM.yyyy. HH:mm' }}</span>
+      @if (komentar().datumIzmene) {
+        <span class="izmenjeno">(izmenjeno)</span>
       }
-    </div>
-  }
+    </header>
+
+    @if (rezim() === 'izmena') {
+      <ng-container [ngTemplateOutlet]="forma" />
+    } @else {
+      <p class="tekst">{{ komentar().tekst }}</p>
+
+      @if (prijavljen()) {
+        <div class="akcije">
+          <button mat-button type="button" (click)="otvoriOdgovor()">
+            <mat-icon fontSet="material-symbols-outlined">reply</mat-icon>
+            Odgovori
+          </button>
+          @if (mojKomentar()) {
+            <button mat-button type="button" (click)="otvoriIzmenu()">
+              <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+              Izmeni
+            </button>
+            <button mat-button type="button" (click)="obrisi()">
+              <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+              Obriši
+            </button>
+          } @else {
+            <button mat-button type="button" (click)="prijavi()">
+              <mat-icon fontSet="material-symbols-outlined">flag</mat-icon>
+              Prijavi
+            </button>
+          }
+        </div>
+      }
+    }
+
+    @if (rezim() === 'odgovor') {
+      <ng-container [ngTemplateOutlet]="forma" />
+    }
+
+    @if (komentar().odgovori.length > 0) {
+      <button mat-button type="button" class="prebaci" (click)="prebaciOdgovore()">
+        <mat-icon fontSet="material-symbols-outlined">
+          {{ odgovoriOtvoreni() ? 'expand_less' : 'expand_more' }}
+        </mat-icon>
+        {{ odgovoriOtvoreni() ? 'Sakrij odgovore' : 'Prikaži odgovore (' + brojOdgovora() + ')' }}
+      </button>
+
+      @if (odgovoriOtvoreni()) {
+        <div class="odgovori">
+          @for (odgovor of komentar().odgovori; track odgovor.id) {
+            <app-komentar-stavka
+              [komentar]="odgovor"
+              [receptId]="receptId()"
+              (promena)="promena.emit()"
+            />
+          }
+        </div>
+      }
+    }
+  </div>
 </article>
 
 <!-- Ista forma sluzi za odgovor i za izmenu komentara -->

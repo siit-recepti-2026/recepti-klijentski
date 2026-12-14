@@ -6,6 +6,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { filter, switchMap } from 'rxjs';
 import { KomentarOdgovor } from '../../../core/models/komentar.models';
 import { AuthService } from '../../../core/services/auth.service';
+import { ADRESA_SERVERA } from '../../../core/services/slika.service';
 import { KomentarService } from '../../../core/services/komentar.service';
 import {
   DijalogPotvrde,
@@ -14,6 +15,11 @@ import {
 import { DijalogPrijave, PodaciDijalogaPrijave } from '../dijalog-prijave/dijalog-prijave';
 
 export const MAKS_DUZINA_KOMENTARA = 2000;
+
+//Broj svih odgovora ispod komentara, na svim nivoima
+function brojOdgovora(komentar: KomentarOdgovor): number {
+  return komentar.odgovori.reduce((zbir, odgovor) => zbir + 1 + brojOdgovora(odgovor), 0);
+}
 
 //Jedan komentar sa svojim odgovorima; odgovore prikazuje ista komponenta, pa je prikaz ugnezden (S2-09)
 @Component({
@@ -39,6 +45,18 @@ export class KomentarStavka {
     () => this.authService.korisnickoIme() === this.komentar().autor,
   );
 
+  //Profilna slika autora; bez nje (ili ako ne moze da se ucita) prikazuje se prvo slovo imena
+  private readonly slikaNijeUcitana = signal(false);
+  protected readonly slika = computed(() => {
+    const putanja = this.komentar().autorSlika;
+    return putanja && !this.slikaNijeUcitana() ? ADRESA_SERVERA + putanja : null;
+  });
+  protected readonly inicijal = computed(() => this.komentar().autor.charAt(0).toUpperCase());
+
+  //Odgovori su skupljeni dok ih korisnik ne otvori, kao na YouTube-u
+  protected readonly odgovoriOtvoreni = signal(false);
+  protected readonly brojOdgovora = computed(() => brojOdgovora(this.komentar()));
+
   //Da li se ispod komentara pise odgovor ili se menja sam komentar
   protected readonly rezim = signal<'prikaz' | 'odgovor' | 'izmena'>('prikaz');
   protected readonly slanje = signal(false);
@@ -62,6 +80,14 @@ export class KomentarStavka {
     this.otvori('izmena', this.komentar().tekst);
   }
 
+  protected prebaciOdgovore(): void {
+    this.odgovoriOtvoreni.update((otvoreni) => !otvoreni);
+  }
+
+  protected greskaSlike(): void {
+    this.slikaNijeUcitana.set(true);
+  }
+
   protected odustani(): void {
     this.rezim.set('prikaz');
   }
@@ -82,6 +108,10 @@ export class KomentarStavka {
     poziv.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.slanje.set(false);
+        //Posle odgovora se odgovori otvaraju, da korisnik odmah vidi svoj odgovor
+        if (this.rezim() === 'odgovor') {
+          this.odgovoriOtvoreni.set(true);
+        }
         this.rezim.set('prikaz');
         this.promena.emit();
       },

@@ -1,7 +1,37 @@
+//Avatar levo, sve ostalo (zaglavlje, tekst, akcije, odgovori) desno od njega
 .komentar {
   display: grid;
-  gap: 0.25rem;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.75rem;
   padding-top: 0.75rem;
+}
+
+.telo {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+//Ista ideja kao na profilu: slika, a bez nje krug sa prvim slovom imena
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+
+.bez-slike {
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+  font: var(--mat-sys-title-medium);
+}
+
+.avatar-veza {
+  text-decoration: none;
 }
 
 .zaglavlje {
@@ -14,6 +44,11 @@
 .autor {
   font: var(--mat-sys-title-small);
   color: var(--mat-sys-on-surface);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 .datum,
@@ -33,6 +68,12 @@
   display: flex;
   flex-wrap: wrap;
   margin-left: -0.75rem;
+}
+
+.prebaci {
+  justify-self: start;
+  margin-left: -0.75rem;
+  color: var(--mat-sys-primary);
 }
 
 .forma {
@@ -59,7 +100,6 @@
 
 //Odgovori su uvuceni i povezani linijom sa komentarom na koji se odnose
 .odgovori {
-  margin-left: 0.5rem;
-  padding-left: 1rem;
+  padding-left: 0.25rem;
   border-left: 2px solid var(--mat-sys-outline-variant);
 }
