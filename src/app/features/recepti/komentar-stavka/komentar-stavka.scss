@@ -82,6 +82,44 @@
   white-space: pre-line;
 }
 
+//Fotografije uz komentar: male slicice, klik otvara punu velicinu u novom tabu (S2-10)
+.fotografije {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.25rem 0;
+}
+
+.fotografija {
+  position: relative;
+  width: 120px;
+  height: 90px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--mat-sys-outline-variant);
+
+  a,
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  img {
+    object-fit: cover;
+  }
+}
+
+//Isto dugme kao za fotografije recepta, samo manje
+.prijavi-sliku {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  transform: scale(0.8);
+  background: color-mix(in srgb, var(--mat-sys-surface) 85%, transparent);
+  color: var(--mat-sys-on-surface);
+}
+
 .akcije {
   display: flex;
   flex-wrap: wrap;

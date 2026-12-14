@@ -18,6 +18,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { filter, switchMap } from 'rxjs';
 import { KomentarOdgovor } from '../../../core/models/komentar.models';
+import { SlikaOdgovor } from '../../../core/models/profil.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { ADRESA_SERVERA } from '../../../core/services/slika.service';
 import { KomentarService } from '../../../core/services/komentar.service';
@@ -28,6 +29,7 @@ import {
 import { DijalogPrijave, PodaciDijalogaPrijave } from '../dijalog-prijave/dijalog-prijave';
 
 export const MAKS_DUZINA_KOMENTARA = 2000;
+export const MAKS_SLIKA_KOMENTARA = 4;
 
 //Da li je komentar sa datim id-jem negde medju odgovorima (na bilo kom nivou)
 function sadrzi(komentar: KomentarOdgovor, id: number): boolean {
@@ -88,6 +90,7 @@ export class KomentarStavka {
   protected readonly slanje = signal(false);
   protected readonly greska = signal<string | null>(null);
   protected readonly maksDuzina = MAKS_DUZINA_KOMENTARA;
+  protected readonly maksSlika = MAKS_SLIKA_KOMENTARA;
 
   protected readonly tekst = new FormControl('', {
     nonNullable: true,
@@ -114,6 +117,14 @@ export class KomentarStavka {
         );
       }
     });
+  }
+
+  //Fotografije uz odgovor (S2-10); polje za izbor se prikazuje tek na klik
+  protected readonly slike = new FormControl<SlikaOdgovor[]>([], { nonNullable: true });
+  protected readonly slikeOtvorene = signal(false);
+
+  protected adresa(putanja: string): string {
+    return ADRESA_SERVERA + putanja;
   }
 
   protected otvoriOdgovor(): void {
@@ -144,7 +155,11 @@ export class KomentarStavka {
     const tekst = this.tekst.value.trim();
     const poziv =
       this.rezim() === 'odgovor'
-        ? this.komentarService.dodaj(this.receptId(), { tekst, roditeljId: this.komentar().id })
+        ? this.komentarService.dodaj(this.receptId(), {
+            tekst,
+            roditeljId: this.komentar().id,
+            fotografijeIds: this.slike.value.map((slika) => slika.id),
+          })
         : this.komentarService.izmeni(this.komentar().id, { tekst });
 
     this.slanje.set(true);
@@ -189,13 +204,27 @@ export class KomentarStavka {
   }
 
   protected prijavi(): void {
+    this.otvoriPrijavu({
+      naslov: 'Prijava komentara',
+      opis: `Komentar korisnika ${this.komentar().autor}`,
+      komentarId: this.komentar().id,
+    });
+  }
+
+  protected prijaviFotografiju(fotografija: SlikaOdgovor): void {
+    this.otvoriPrijavu({
+      naslov: 'Prijava fotografije',
+      opis: `Fotografija uz komentar korisnika ${this.komentar().autor}`,
+      slika: this.adresa(fotografija.url),
+      fotografijaId: fotografija.id,
+    });
+  }
+
+  //Dijalog salje prijavu; posle uspesnog slanja korisnik dobija potvrdu
+  private otvoriPrijavu(podaci: PodaciDijalogaPrijave): void {
     this.dialog
       .open<DijalogPrijave, PodaciDijalogaPrijave, boolean>(DijalogPrijave, {
-        data: {
-          naslov: 'Prijava komentara',
-          opis: `Komentar korisnika ${this.komentar().autor}`,
-          komentarId: this.komentar().id,
-        },
+        data: podaci,
         width: '32rem',
       })
       .afterClosed()
@@ -211,6 +240,8 @@ export class KomentarStavka {
 
   private otvori(rezim: 'odgovor' | 'izmena', pocetniTekst: string): void {
     this.tekst.reset(pocetniTekst);
+    this.slike.reset([]);
+    this.slikeOtvorene.set(false);
     this.greska.set(null);
     this.rezim.set(rezim);
   }

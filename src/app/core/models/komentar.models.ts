@@ -1,4 +1,5 @@
 //Oblici podataka za komentare na recept (isti kao DTO klase na serveru)
+import { SlikaOdgovor } from './profil.models';
 
 export type RedosledKomentara = 'najnoviji' | 'najstariji';
 
@@ -6,6 +7,7 @@ export type RedosledKomentara = 'najnoviji' | 'najstariji';
 export interface KomentarOdgovor {
   id: number;
   tekst: string;
+  fotografije: SlikaOdgovor[];
   autor: string;
   autorSlika: string | null;
   datumObjave: string;
@@ -18,6 +20,7 @@ export interface KomentarOdgovor {
 export interface KomentarZahtev {
   tekst: string;
   roditeljId?: number;
+  fotografijeIds?: number[];
 }
 
 export interface IzmenaKomentaraZahtev {
