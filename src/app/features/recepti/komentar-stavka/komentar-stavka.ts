@@ -26,6 +26,7 @@ import {
   DijalogPotvrde,
   PodaciDijalogaPotvrde,
 } from '../../../shared/dijalog-potvrde/dijalog-potvrde';
+import { PodaciPregledaSlike, PregledSlike } from '../pregled-slike/pregled-slike';
 import { DijalogPrijave, PodaciDijalogaPrijave } from '../dijalog-prijave/dijalog-prijave';
 
 export const MAKS_DUZINA_KOMENTARA = 2000;
@@ -125,6 +126,19 @@ export class KomentarStavka {
 
   protected adresa(putanja: string): string {
     return ADRESA_SERVERA + putanja;
+  }
+
+  //Uvecan prikaz fotografije; strelicama se listaju ostale fotografije istog komentara
+  protected otvoriSliku(indeks: number): void {
+    this.dialog.open<PregledSlike, PodaciPregledaSlike>(PregledSlike, {
+      data: {
+        slike: this.komentar().fotografije.map((f) => this.adresa(f.url)),
+        indeks,
+        opis: `Fotografija uz komentar korisnika ${this.komentar().autor}`,
+      },
+      maxWidth: '95vw',
+      autoFocus: false,
+    });
   }
 
   protected otvoriOdgovor(): void {

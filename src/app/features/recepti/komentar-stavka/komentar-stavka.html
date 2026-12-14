@@ -28,15 +28,21 @@
 
     @if (komentar().fotografije.length > 0) {
       <div class="fotografije">
-        @for (f of komentar().fotografije; track f.id) {
+        @for (f of komentar().fotografije; track f.id; let i = $index) {
           <div class="fotografija">
-            <a [href]="adresa(f.url)" target="_blank" rel="noopener">
+            <button
+              type="button"
+              class="otvori"
+              aria-label="Uvećaj fotografiju"
+              (click)="otvoriSliku(i)"
+            >
               <img
                 [src]="adresa(f.url)"
                 [alt]="'Fotografija uz komentar korisnika ' + komentar().autor"
                 loading="lazy"
               />
-            </a>
+              <mat-icon fontSet="material-symbols-outlined" class="uvecaj">open_in_full</mat-icon>
+            </button>
             @if (prijavljen() && !mojKomentar()) {
               <button
                 mat-icon-button

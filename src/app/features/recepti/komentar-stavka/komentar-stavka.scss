@@ -98,16 +98,41 @@
   overflow: hidden;
   border: 1px solid var(--mat-sys-outline-variant);
 
-  a,
   img {
     display: block;
     width: 100%;
     height: 100%;
-  }
-
-  img {
     object-fit: cover;
   }
+}
+
+//Cela slicica je dugme koje otvara uvecan prikaz
+.otvori {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+
+  &:hover img {
+    filter: brightness(0.92);
+  }
+}
+
+//Mali znak u donjem levom uglu da slika moze da se uveca
+.uvecaj {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+  border-radius: 6px;
+  font-size: 18px;
+  background: color-mix(in srgb, var(--mat-sys-surface) 85%, transparent);
+  color: var(--mat-sys-on-surface);
+  pointer-events: none;
 }
 
 //Isto dugme kao za fotografije recepta, samo manje

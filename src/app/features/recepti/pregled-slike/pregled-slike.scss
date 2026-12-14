@@ -1,0 +1,54 @@
+.pregled {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 280px;
+  min-height: 200px;
+  background: #111;
+
+  img {
+    display: block;
+    max-width: 90vw;
+    max-height: 85vh;
+    object-fit: contain;
+  }
+}
+
+//Dugmad su preko slike, poluprovidna da se vide i na svetloj i na tamnoj slici
+.dugme {
+  position: absolute;
+  background: color-mix(in srgb, var(--mat-sys-surface) 85%, transparent);
+  color: var(--mat-sys-on-surface);
+}
+
+.zatvori {
+  top: 8px;
+  right: 8px;
+}
+
+.levo,
+.desno {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.levo {
+  left: 8px;
+}
+
+.desno {
+  right: 8px;
+}
+
+.brojac {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mat-sys-surface) 85%, transparent);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-label-medium);
+}

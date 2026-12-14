@@ -1,0 +1,29 @@
+<div class="pregled">
+  <img [src]="trenutna()" [alt]="podaci.opis" />
+
+  <button mat-icon-button mat-dialog-close type="button" class="dugme zatvori" aria-label="Zatvori">
+    <mat-icon fontSet="material-symbols-outlined">close</mat-icon>
+  </button>
+
+  @if (vise) {
+    <button
+      mat-icon-button
+      type="button"
+      class="dugme levo"
+      aria-label="Prethodna fotografija"
+      (click)="prethodna()"
+    >
+      <mat-icon fontSet="material-symbols-outlined">chevron_left</mat-icon>
+    </button>
+    <button
+      mat-icon-button
+      type="button"
+      class="dugme desno"
+      aria-label="Sledeća fotografija"
+      (click)="sledeca()"
+    >
+      <mat-icon fontSet="material-symbols-outlined">chevron_right</mat-icon>
+    </button>
+    <span class="brojac">{{ indeks() + 1 }} / {{ podaci.slike.length }}</span>
+  }
+</div>
