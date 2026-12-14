@@ -50,7 +50,12 @@
   } @else {
     <div class="lista">
       @for (komentar of komentari(); track komentar.id) {
-        <app-komentar-stavka [komentar]="komentar" [receptId]="receptId()" (promena)="ucitaj()" />
+        <app-komentar-stavka
+          [komentar]="komentar"
+          [receptId]="receptId()"
+          [istaknutId]="istaknutId()"
+          (promena)="ucitaj()"
+        />
       }
     </div>
   }

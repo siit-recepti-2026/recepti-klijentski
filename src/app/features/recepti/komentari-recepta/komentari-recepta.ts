@@ -8,13 +8,14 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, Validators } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { Subscription, map } from 'rxjs';
 import { KomentarOdgovor, RedosledKomentara } from '../../../core/models/komentar.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { KomentarService } from '../../../core/services/komentar.service';
 import { MAKS_DUZINA_KOMENTARA } from '../komentar-stavka/komentar-stavka';
+import { ActivatedRoute } from '@angular/router';
 
 //Ukupan broj komentara i odgovora u stablu
 function brojKomentara(komentari: KomentarOdgovor[]): number {
@@ -34,6 +35,13 @@ export class KomentariRecepta {
   private readonly komentarService = inject(KomentarService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly prijavljen = inject(AuthService).prijavljen;
+  //Komentar do kog se stranica spusta kad se dolazi sa prijave (/recepti/5?komentar=12)
+  protected readonly istaknutId = toSignal(
+    inject(ActivatedRoute).queryParamMap.pipe(
+      map((parametri) => Number(parametri.get('komentar')) || null),
+    ),
+    { initialValue: null },
+  );
 
   protected readonly komentari = signal<KomentarOdgovor[]>([]);
   protected readonly ucitavanje = signal(true);

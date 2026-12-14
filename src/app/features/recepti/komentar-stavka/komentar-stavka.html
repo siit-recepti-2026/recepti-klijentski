@@ -1,4 +1,4 @@
-<article class="komentar">
+<article class="komentar" [class.istaknut]="istaknut()">
   <a
     class="avatar-veza"
     [routerLink]="['/profil', komentar().autor]"
@@ -68,6 +68,7 @@
             <app-komentar-stavka
               [komentar]="odgovor"
               [receptId]="receptId()"
+              [istaknutId]="istaknutId()"
               (promena)="promena.emit()"
             />
           }

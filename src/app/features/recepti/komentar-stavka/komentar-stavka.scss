@@ -6,6 +6,24 @@
   padding-top: 0.75rem;
 }
 
+//Komentar na koji se doslo sa prijave kratko zasija, pa se vrati u normalu
+.istaknut {
+  margin-inline: -0.5rem;
+  padding: 0.75rem 0.5rem 0.25rem;
+  border-radius: 12px;
+  animation: istaknut 3s ease-out;
+}
+
+@keyframes istaknut {
+  0%,
+  40% {
+    background: var(--mat-sys-primary-container);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
 .telo {
   display: grid;
   gap: 0.25rem;

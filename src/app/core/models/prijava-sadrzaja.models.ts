@@ -29,6 +29,7 @@ export interface PrijavaSadrzajaOdgovor {
   nazivRecepta: string | null;
   fotografija: string | null;
   komentar: string | null;
+  komentarId: number | null;
   razlog: string;
   datumPodnosenja: string;
   status: StatusPrijave;

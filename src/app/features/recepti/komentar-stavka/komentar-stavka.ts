@@ -1,4 +1,17 @@
-import { Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -16,6 +29,10 @@ import { DijalogPrijave, PodaciDijalogaPrijave } from '../dijalog-prijave/dijalo
 
 export const MAKS_DUZINA_KOMENTARA = 2000;
 
+//Da li je komentar sa datim id-jem negde medju odgovorima (na bilo kom nivou)
+function sadrzi(komentar: KomentarOdgovor, id: number): boolean {
+  return komentar.odgovori.some((odgovor) => odgovor.id === id || sadrzi(odgovor, id));
+}
 //Broj svih odgovora ispod komentara, na svim nivoima
 function brojOdgovora(komentar: KomentarOdgovor): number {
   return komentar.odgovori.reduce((zbir, odgovor) => zbir + 1 + brojOdgovora(odgovor), 0);
@@ -31,6 +48,8 @@ function brojOdgovora(komentar: KomentarOdgovor): number {
 export class KomentarStavka {
   readonly komentar = input.required<KomentarOdgovor>();
   readonly receptId = input.required<number>();
+  //Komentar do kog se stranica spusta i koji se istakne (dolazak sa prijave)
+  readonly istaknutId = input<number | null>(null);
   //Javlja da se diskusija promenila (odgovor, izmena, brisanje), pa se lista ucitava ponovo
   readonly promena = output<void>();
 
@@ -39,6 +58,8 @@ export class KomentarStavka {
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   protected readonly prijavljen = this.authService.prijavljen;
   protected readonly mojKomentar = computed(
@@ -57,6 +78,11 @@ export class KomentarStavka {
   protected readonly odgovoriOtvoreni = signal(false);
   protected readonly brojOdgovora = computed(() => brojOdgovora(this.komentar()));
 
+  protected readonly istaknut = computed(() => this.komentar().id === this.istaknutId());
+  private readonly sadrziIstaknut = computed(() => {
+    const id = this.istaknutId();
+    return id !== null && sadrzi(this.komentar(), id);
+  });
   //Da li se ispod komentara pise odgovor ili se menja sam komentar
   protected readonly rezim = signal<'prikaz' | 'odgovor' | 'izmena'>('prikaz');
   protected readonly slanje = signal(false);
@@ -71,6 +97,24 @@ export class KomentarStavka {
       Validators.maxLength(MAKS_DUZINA_KOMENTARA),
     ],
   });
+
+  constructor() {
+    //Ako je istaknuti komentar medju odgovorima, odgovori se otvaraju da bi on bio vidljiv
+    effect(() => {
+      if (this.sadrziIstaknut()) {
+        untracked(() => this.odgovoriOtvoreni.set(true));
+      }
+    });
+    //Istaknuti komentar se spusta na sredinu ekrana, tek kad je iscrtan
+    effect(() => {
+      if (this.istaknut()) {
+        afterNextRender(
+          () => this.element.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+          { injector: this.injector },
+        );
+      }
+    });
+  }
 
   protected otvoriOdgovor(): void {
     this.otvori('odgovor', '');

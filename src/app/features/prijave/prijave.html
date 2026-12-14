@@ -34,7 +34,11 @@
             @case ('KOMENTAR') {
               <div class="komentar">
                 <span class="citat">„{{ prijava.komentar }}“</span>
-                <a class="recept" [routerLink]="['/recepti', prijava.receptId]">
+                <a
+                  class="recept"
+                  [routerLink]="['/recepti', prijava.receptId]"
+                  [queryParams]="{ komentar: prijava.komentarId }"
+                >
                   Komentar na receptu {{ prijava.nazivRecepta }}
                 </a>
               </div>
