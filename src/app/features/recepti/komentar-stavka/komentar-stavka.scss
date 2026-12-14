@@ -1,0 +1,65 @@
+.komentar {
+  display: grid;
+  gap: 0.25rem;
+  padding-top: 0.75rem;
+}
+
+.zaglavlje {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.autor {
+  font: var(--mat-sys-title-small);
+  color: var(--mat-sys-on-surface);
+}
+
+.datum,
+.izmenjeno {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.tekst {
+  margin: 0;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface);
+  white-space: pre-line;
+}
+
+.akcije {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -0.75rem;
+}
+
+.forma {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.polje {
+  width: 100%;
+}
+
+.dugmad {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.greska {
+  margin: 0;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-error);
+}
+
+//Odgovori su uvuceni i povezani linijom sa komentarom na koji se odnose
+.odgovori {
+  margin-left: 0.5rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--mat-sys-outline-variant);
+}
