@@ -25,10 +25,17 @@
       <button mat-flat-button type="button" [disabled]="slanje()" (click)="objavi()">Objavi</button>
     </div>
   } @else {
-    <p class="napomena">
-      <a routerLink="/auth/prijava" [queryParams]="{ povratak: '/recepti/' + receptId() }">Prijavi se</a>
-      da bi komentarisao i odgovarao.
-    </p>
+    <div class="poziv">
+      <mat-icon fontSet="material-symbols-outlined">forum</mat-icon>
+      <span>Prijavi se da bi komentarisao i odgovarao na komentare.</span>
+      <a
+        mat-stroked-button
+        routerLink="/auth/prijava"
+        [queryParams]="{ povratak: '/recepti/' + receptId() }"
+      >
+        Prijavi se
+      </a>
+    </div>
   }
 
   @if (ucitavanje()) {
