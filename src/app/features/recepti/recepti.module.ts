@@ -12,6 +12,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatStepperModule } from '@angular/material/stepper';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { SharedModule } from '../../shared/shared.module';
 
 import { DijalogPrijave } from './dijalog-prijave/dijalog-prijave';
 import { ReceptiRoutingModule } from './recepti-routing.module';
@@ -19,9 +21,19 @@ import { Recepti } from './recepti';
 import { DetaljiRecepta } from './detalji-recepta/detalji-recepta';
 import { IzborSlika } from './izbor-slika/izbor-slika';
 import { NoviRecept } from './novi-recept/novi-recept';
+import { KomentarStavka } from './komentar-stavka/komentar-stavka';
+import { KomentariRecepta } from './komentari-recepta/komentari-recepta';
 
 @NgModule({
-  declarations: [Recepti, DetaljiRecepta, NoviRecept, IzborSlika, DijalogPrijave],
+  declarations: [
+    Recepti,
+    DetaljiRecepta,
+    NoviRecept,
+    IzborSlika,
+    DijalogPrijave,
+    KomentarStavka,
+    KomentariRecepta,
+  ],
   imports: [
     CommonModule,
     ReactiveFormsModule,
@@ -37,6 +49,8 @@ import { NoviRecept } from './novi-recept/novi-recept';
     MatStepperModule,
     MatDialogModule,
     MatSnackBarModule,
+    MatButtonToggleModule,
+    SharedModule,
   ],
 })
 export class ReceptiModule {}

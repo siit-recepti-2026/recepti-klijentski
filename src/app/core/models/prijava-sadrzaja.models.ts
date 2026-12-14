@@ -1,7 +1,7 @@
 //Oblici podataka za prijavu neprikladnog sadrzaja (isti kao DTO klase na serveru).
 //Ne mesati sa prijavom na sistem, koja je u auth.models.ts.
 
-export type VrstaSadrzaja = 'RECEPT' | 'FOTOGRAFIJA';
+export type VrstaSadrzaja = 'RECEPT' | 'FOTOGRAFIJA' | 'KOMENTAR';
 
 export type StatusPrijave = 'NOVA' | 'PRIHVACENA' | 'ODBIJENA' | 'POVUCENA';
 
@@ -17,6 +17,7 @@ export const NAZIVI_STATUSA: Record<StatusPrijave, string> = {
 export interface PrijavaSadrzajaZahtev {
   receptId?: number;
   fotografijaId?: number;
+  komentarId?: number;
   razlog: string;
 }
 
@@ -27,6 +28,8 @@ export interface PrijavaSadrzajaOdgovor {
   receptId: number | null;
   nazivRecepta: string | null;
   fotografija: string | null;
+  komentar: string | null;
+  komentarId: number | null;
   razlog: string;
   datumPodnosenja: string;
   status: StatusPrijave;
