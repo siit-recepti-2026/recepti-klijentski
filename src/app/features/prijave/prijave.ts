@@ -3,7 +3,11 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { filter, switchMap } from 'rxjs';
-import { NAZIVI_STATUSA, PrijavaSadrzajaOdgovor } from '../../core/models/prijava-sadrzaja.models';
+import {
+  NAZIVI_STATUSA,
+  PrijavaSadrzajaOdgovor,
+  parametriMesta,
+} from '../../core/models/prijava-sadrzaja.models';
 import { PrijavaSadrzajaService } from '../../core/services/prijava-sadrzaja.service';
 import { ADRESA_SERVERA } from '../../core/services/slika.service';
 import {
