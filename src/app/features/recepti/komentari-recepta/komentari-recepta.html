@@ -19,10 +19,28 @@
         <textarea matInput rows="3" [formControl]="tekst" [maxlength]="maksDuzina"></textarea>
         <mat-error>Tekst komentara je obavezan</mat-error>
       </mat-form-field>
+      @if (slikeOtvorene()) {
+        <app-izbor-slika
+          class="izbor-slika"
+          [formControl]="slike"
+          [max]="maksSlika"
+          tekst="Prevuci fotografije jela ovde ili"
+        />
+      }
       @if (greskaSlanja()) {
         <p class="greska">{{ greskaSlanja() }}</p>
       }
-      <button mat-flat-button type="button" [disabled]="slanje()" (click)="objavi()">Objavi</button>
+      <div class="dugmad">
+        @if (!slikeOtvorene()) {
+          <button mat-button type="button" (click)="slikeOtvorene.set(true)">
+            <mat-icon fontSet="material-symbols-outlined">add_photo_alternate</mat-icon>
+            Dodaj fotografije
+          </button>
+        }
+        <button mat-flat-button type="button" class="objavi" [disabled]="slanje()" (click)="objavi()">
+          Objavi
+        </button>
+      </div>
     </div>
   } @else {
     <div class="poziv">

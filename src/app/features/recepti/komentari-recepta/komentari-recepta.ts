@@ -14,8 +14,10 @@ import { Subscription, map } from 'rxjs';
 import { KomentarOdgovor, RedosledKomentara } from '../../../core/models/komentar.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { KomentarService } from '../../../core/services/komentar.service';
-import { MAKS_DUZINA_KOMENTARA } from '../komentar-stavka/komentar-stavka';
+import { SlikaOdgovor } from '../../../core/models/profil.models';
+import { MAKS_DUZINA_KOMENTARA, MAKS_SLIKA_KOMENTARA } from '../komentar-stavka/komentar-stavka';
 import { ActivatedRoute } from '@angular/router';
+
 
 //Ukupan broj komentara i odgovora u stablu
 function brojKomentara(komentari: KomentarOdgovor[]): number {
@@ -61,6 +63,11 @@ export class KomentariRecepta {
     ],
   });
 
+  //Fotografije uz novi komentar (S2-10); polje za izbor se prikazuje tek na klik
+  protected readonly maksSlika = MAKS_SLIKA_KOMENTARA;
+  protected readonly slike = new FormControl<SlikaOdgovor[]>([], { nonNullable: true });
+  protected readonly slikeOtvorene = signal(false);
+
   private zahtev?: Subscription;
 
   constructor() {
@@ -100,12 +107,17 @@ export class KomentariRecepta {
     this.slanje.set(true);
     this.greskaSlanja.set(null);
     this.komentarService
-      .dodaj(this.receptId(), { tekst: this.tekst.value.trim() })
+      .dodaj(this.receptId(), {
+        tekst: this.tekst.value.trim(),
+        fotografijeIds: this.slike.value.map((slika) => slika.id),
+      })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.slanje.set(false);
           this.tekst.reset('');
+          this.slike.reset([]);
+          this.slikeOtvorene.set(false);
           this.ucitaj();
         },
         error: () => {

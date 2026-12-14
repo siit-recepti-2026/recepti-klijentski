@@ -23,6 +23,7 @@ import { IzborSlika } from './izbor-slika/izbor-slika';
 import { NoviRecept } from './novi-recept/novi-recept';
 import { KomentarStavka } from './komentar-stavka/komentar-stavka';
 import { KomentariRecepta } from './komentari-recepta/komentari-recepta';
+import { PregledSlike } from './pregled-slike/pregled-slike';
 
 @NgModule({
   declarations: [
@@ -33,6 +34,7 @@ import { KomentariRecepta } from './komentari-recepta/komentari-recepta';
     DijalogPrijave,
     KomentarStavka,
     KomentariRecepta,
+    PregledSlike,
   ],
   imports: [
     CommonModule,

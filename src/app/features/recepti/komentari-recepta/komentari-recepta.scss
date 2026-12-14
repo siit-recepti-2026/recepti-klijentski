@@ -21,6 +21,23 @@
   gap: 0.25rem;
 }
 
+.izbor-slika,
+.dugmad {
+  justify-self: stretch;
+}
+
+.dugmad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+//Objavi je uvek desno, i kad dugmeta za fotografije nema
+.objavi {
+  margin-left: auto;
+}
+
 .polje {
   width: 100%;
 }
