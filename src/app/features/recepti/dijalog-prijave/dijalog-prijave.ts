@@ -7,13 +7,14 @@ import { PrijavaSadrzajaService } from '../../../core/services/prijava-sadrzaja.
 
 export const MAKS_DUZINA_RAZLOGA = 1000;
 
-//Sta se prijavljuje: tacno jedno od receptId i fotografijaId
+//Sta se prijavljuje: tacno jedno od receptId,fotografijaId i komentarId
 export interface PodaciDijalogaPrijave {
   naslov: string;
   opis: string;
   slika?: string;
   receptId?: number;
   fotografijaId?: number;
+  komentarId?: number;
 }
 
 //Dijalog za prijavu recepta ili fotografije; zatvara se sa true kad server prihvati prijavu
@@ -53,6 +54,7 @@ export class DijalogPrijave {
       .prijavi({
         receptId: this.podaci.receptId,
         fotografijaId: this.podaci.fotografijaId,
+        komentarId: this.podaci.komentarId,
         razlog: this.forma.controls.razlog.value.trim(),
       })
       .pipe(takeUntilDestroyed(this.destroyRef))

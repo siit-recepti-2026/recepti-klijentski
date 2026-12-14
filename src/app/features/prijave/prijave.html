@@ -25,15 +25,26 @@
       <ng-container matColumnDef="sadrzaj">
         <th mat-header-cell *matHeaderCellDef>Sadržaj</th>
         <td mat-cell *matCellDef="let prijava">
-          @if (prijava.vrsta === 'RECEPT') {
-            <a class="recept" [routerLink]="['/recepti', prijava.receptId]">
-              {{ prijava.nazivRecepta }}
-            </a>
-          } @else {
-            <div class="fotografija">
-              <img [src]="adresa(prijava.fotografija)" alt="Prijavljena fotografija" />
-              <span>Fotografija</span>
-            </div>
+          @switch (prijava.vrsta) {
+            @case ('RECEPT') {
+              <a class="recept" [routerLink]="['/recepti', prijava.receptId]">
+                {{ prijava.nazivRecepta }}
+              </a>
+            }
+            @case ('KOMENTAR') {
+              <div class="komentar">
+                <span class="citat">„{{ prijava.komentar }}“</span>
+                <a class="recept" [routerLink]="['/recepti', prijava.receptId]">
+                  Komentar na receptu {{ prijava.nazivRecepta }}
+                </a>
+              </div>
+            }
+            @default {
+              <div class="fotografija">
+                <img [src]="adresa(prijava.fotografija)" alt="Prijavljena fotografija" />
+                <span>Fotografija</span>
+              </div>
+            }
           }
         </td>
       </ng-container>
