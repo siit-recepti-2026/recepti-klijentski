@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TextFieldModule } from '@angular/cdk/text-field';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
@@ -39,6 +40,7 @@ import { PregledSlike } from './pregled-slike/pregled-slike';
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    TextFieldModule,
     RouterModule,
     ReceptiRoutingModule,
     MatAutocompleteModule,

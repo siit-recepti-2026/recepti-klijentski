@@ -39,9 +39,36 @@ mat-stepper {
   }
 }
 
-//Safari prikazuje strelice za broj odmah uz polje, pa "min" dobija malo razmaka
+//Jedinica ("min") ne sme da se zalepi za broj
 [matTextSuffix] {
   margin-left: 8px;
+}
+
+//Brojevi se samo kucaju: strelice koje pregledac dodaje polju za broj se ne prikazuju.
+//Polje ostaje type="number", pa telefon i dalje otvara tastaturu sa brojevima.
+input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+  }
+}
+
+//Opis koraka i prica rastu sami dok se kuca (cdkTextareaAutosize), pa se ne razvlace rucno.
+//Granice su u CSS-u jer polja nastaju u koraku forme koji se crta tek kad se otvori,
+//pa cdkAutosizeMinRows/MaxRows tada pogresno izmere visinu reda.
+//Red je 24px (1.5rem): opis od 3 do 10 redova, prica od 4 do 10, a preko toga se skroluje.
+textarea[matInput] {
+  min-height: 4.5rem;
+  max-height: 15rem;
+  resize: none;
+}
+
+textarea[formControlName='prica'] {
+  min-height: 6rem;
 }
 
 .napomena {
