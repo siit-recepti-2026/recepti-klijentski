@@ -8,7 +8,11 @@
       @if (recept(); as r) {
         <article class="recept">
           <header class="zaglavlje">
-            <div class="slika">
+            <div
+              class="slika"
+              [attr.id]="'fotografija-' + r.glavnaFotografija.id"
+              [class.istaknuta]="istaknutaFotografija() === r.glavnaFotografija.id"
+            >
               @if (glavnaFotografija(); as slika) {
                 <img
                   class="glavna"
@@ -148,7 +152,11 @@
                       @if (k.fotografije.length > 0) {
                         <div class="galerija">
                           @for (f of k.fotografije; track f.id) {
-                            <div class="slika">
+                            <div
+                              class="slika"
+                              [attr.id]="'fotografija-' + f.id"
+                              [class.istaknuta]="istaknutaFotografija() === f.id"
+                            >
                               <img [src]="adresa(f.url)" [alt]="'Korak ' + k.redniBroj" />
                               @if (prijavljen()) {
                                 <button
@@ -186,7 +194,11 @@
               @if (r.dodatneFotografije.length > 0) {
                 <div class="galerija">
                   @for (f of r.dodatneFotografije; track f.id) {
-                    <div class="slika">
+                    <div
+                      class="slika"
+                      [attr.id]="'fotografija-' + f.id"
+                      [class.istaknuta]="istaknutaFotografija() === f.id"
+                    >
                       <img [src]="adresa(f.url)" [alt]="r.naziv" />
                       @if (prijavljen()) {
                         <button

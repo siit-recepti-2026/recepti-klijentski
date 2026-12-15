@@ -1,5 +1,5 @@
 <section class="admin-pregled" aria-labelledby="naslov-admina">
-  <h1 id="naslov-admina">Tipovi, kategorije i alergeni</h1>
+  <h1 id="naslov-admina">Administracija</h1>
 
   @if (pregled(); as podaci) {
     <mat-tab-group [preserveContent]="true" [selectedIndex]="izabraniTab()"
@@ -29,6 +29,11 @@
             [povezanPredlog]="povezanPredlog()"
             (kategorijePromenjene)="ucitaj()"
           />
+        </ng-template>
+      </mat-tab>
+      <mat-tab label="Prijave">
+        <ng-template matTabContent>
+          <app-admin-prijave />
         </ng-template>
       </mat-tab>
     </mat-tab-group>

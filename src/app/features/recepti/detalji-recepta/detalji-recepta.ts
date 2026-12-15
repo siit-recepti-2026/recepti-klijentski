@@ -1,6 +1,15 @@
+import {
+  Component,
+  DestroyRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
@@ -51,6 +60,12 @@ export class DetaljiRecepta {
   protected readonly recept = signal<ReceptDetaljiOdgovor | null>(null);
   protected readonly glavnaNijeUcitana = signal(false);
 
+  //Fotografija do koje se stranica spusta kad se dolazi sa prijave (/recepti/5?fotografija=12) (S2-13)
+  protected readonly istaknutaFotografija = toSignal(
+    this.route.queryParamMap.pipe(map((parametri) => Number(parametri.get('fotografija')) || null)),
+    { initialValue: null },
+  );
+
   protected readonly glavnaFotografija = computed(() => {
     const putanja = this.recept()?.glavnaFotografija.url;
     return putanja && !this.glavnaNijeUcitana() ? this.adresa(putanja) : null;
@@ -96,6 +111,20 @@ export class DetaljiRecepta {
   });
 
   constructor() {
+    //Kad je recept prikazan, istaknuta fotografija se spusta na sredinu ekrana
+    const injector = inject(Injector);
+    effect(() => {
+      const id = this.istaknutaFotografija();
+      if (id !== null && this.recept()) {
+        afterNextRender(
+          () =>
+            document
+              .getElementById(`fotografija-${id}`)
+              ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+          { injector },
+        );
+      }
+    });
     //switchMap: prelazak sa jednog recepta na drugi otkazuje prethodni zahtev
     this.route.paramMap
       .pipe(
@@ -129,7 +158,6 @@ export class DetaljiRecepta {
         }
       });
   }
-
 
   protected prijaviRecept(recept: ReceptDetaljiOdgovor): void {
     this.prijavi({ naslov: 'Prijava recepta', opis: recept.naziv, receptId: recept.id });

@@ -1,0 +1,169 @@
+<section class="prijave" aria-label="Prijave sadržaja">
+  @if (ucitavanje()) {
+    <p role="status">Učitavanje prijava…</p>
+  } @else if (greska()) {
+    <p role="alert">Prijave trenutno nisu dostupne.</p>
+    <button mat-stroked-button type="button" (click)="ucitaj()">Pokušaj ponovo</button>
+  }
+
+  <div [hidden]="ucitavanje() || greska()">
+    <div class="alati">
+      <mat-button-toggle-group
+        [value]="prikaz()"
+        (change)="promeniPrikaz($event.value)"
+        aria-label="Prikaz prijava"
+        hideSingleSelectionIndicator
+      >
+        <mat-button-toggle value="aktivne">Aktivne ({{ brojAktivnih() }})</mat-button-toggle>
+        <mat-button-toggle value="obradjene">Obrađene</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="pretraga">
+        <mat-label>Pretraga prijava</mat-label>
+        <input matInput #upit (input)="pretrazi(upit.value)" />
+      </mat-form-field>
+    </div>
+
+    <div class="okvir-tabele">
+      <table
+        mat-table
+        [dataSource]="tabela"
+        matSort
+        matSortActive="datumPodnosenja"
+        matSortDirection="desc"
+      >
+        <ng-container matColumnDef="vrsta">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Tip</th>
+          <td mat-cell *matCellDef="let p">{{ vrsta(p) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="sadrzaj">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Sadržaj</th>
+          <td mat-cell *matCellDef="let p" class="sadrzaj">
+            <div class="sadrzaj-celija">
+              @if (p.fotografija) {
+                <img [src]="adresa(p.fotografija)" alt="" />
+              }
+              <span class="skraceno">{{ opisSadrzaja(p) }}</span>
+            </div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="razlog">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Razlog</th>
+          <td mat-cell *matCellDef="let p" class="razlog">
+            <span class="skraceno">{{ p.razlog }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="podnosilac">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Podnosilac</th>
+          <td mat-cell *matCellDef="let p">{{ p.podnosilac }}</td>
+        </ng-container>
+        <ng-container matColumnDef="datumPodnosenja">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Datum</th>
+          <td mat-cell *matCellDef="let p" class="datum">
+            {{ p.datumPodnosenja | date: 'dd.MM.yyyy. HH:mm' }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="status" [attr.data-status]="p.status">{{ status(p) }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="akcije">
+          <th mat-header-cell *matHeaderCellDef>Akcije</th>
+          <td mat-cell *matCellDef="let p">
+            <button mat-button type="button" (click)="otvori(p)">Detalji</button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="kolone"></tr>
+        <tr
+          mat-row
+          *matRowDef="let red; columns: kolone"
+          [class.otvorena]="otvorena()?.id === red.id"
+        ></tr>
+        <tr *matNoDataRow>
+          <td class="mat-mdc-cell" [attr.colspan]="kolone.length">
+            @if (tabela.filter) {
+              Nema rezultata pretrage.
+            } @else {
+              {{ prikaz() === 'aktivne' ? 'Nema aktivnih prijava.' : 'Nema obrađenih prijava.' }}
+            }
+          </td>
+        </tr>
+      </table>
+    </div>
+    <mat-paginator aria-label="Strane prijava" [pageSize]="10" [pageSizeOptions]="[5, 10, 25]" />
+  </div>
+
+  @if (otvorena(); as p) {
+    <section class="detalji" aria-labelledby="naslov-prijave">
+      <header class="zaglavlje-detalja">
+        <h2 id="naslov-prijave">Prijava: {{ vrsta(p) | lowercase }}</h2>
+        <span class="status" [attr.data-status]="p.status">{{ status(p) }}</span>
+      </header>
+
+      <div class="prijavljeno">
+        @switch (p.vrsta) {
+          @case ('KOMENTAR') {
+            <blockquote class="citat">{{ p.komentar }}</blockquote>
+          }
+          @case ('FOTOGRAFIJA') {
+            <a [href]="adresa(p.fotografija!)" target="_blank" rel="noopener" class="velika-slika">
+              <img [src]="adresa(p.fotografija!)" alt="Prijavljena fotografija" />
+            </a>
+          }
+          @default {
+            <p class="naziv-recepta">{{ p.nazivRecepta }}</p>
+          }
+        }
+
+        @if (p.sadrzajUklonjen) {
+          <p class="uklonjen">Sadržaj je već uklonjen i korisnici ga ne vide.</p>
+        } @else if (p.receptId) {
+          <a
+            mat-stroked-button
+            [routerLink]="['/recepti', p.receptId]"
+            [queryParams]="parametriMesta(p)"
+            target="_blank"
+          >
+            <mat-icon fontSet="material-symbols-outlined">open_in_new</mat-icon>
+            {{
+              p.vrsta === 'RECEPT'
+                ? 'Otvori recept'
+                : p.komentarId
+                  ? 'Otvori komentar na receptu'
+                  : 'Otvori fotografiju na receptu'
+            }}
+          </a>
+        }
+      </div>
+
+      <dl class="podaci">
+        @if (p.nazivRecepta && p.vrsta !== 'RECEPT') {
+          <dt>Recept</dt>
+          <dd>{{ p.nazivRecepta }}</dd>
+        }
+        @if (p.autorSadrzaja) {
+          <dt>Autor sadržaja</dt>
+          <dd>{{ p.autorSadrzaja }}</dd>
+        }
+        <dt>Podnosilac</dt>
+        <dd>{{ p.podnosilac }}</dd>
+        <dt>Podneta</dt>
+        <dd>{{ p.datumPodnosenja | date: 'dd.MM.yyyy. HH:mm' }}</dd>
+        <dt>Razlog</dt>
+        <dd class="dugi-tekst">{{ p.razlog }}</dd>
+        @if (p.datumObrade) {
+          <dt>Obrađena</dt>
+          <dd>{{ p.datumObrade | date: 'dd.MM.yyyy. HH:mm' }}</dd>
+        }
+        @if (p.razlogOdbijanja) {
+          <dt>Razlog odbijanja</dt>
+          <dd class="dugi-tekst">{{ p.razlogOdbijanja }}</dd>
+        }
+      </dl>
+
+      <button mat-button type="button" class="zatvori" (click)="otvorena.set(null)">Zatvori</button>
+    </section>
+  }
+</section>

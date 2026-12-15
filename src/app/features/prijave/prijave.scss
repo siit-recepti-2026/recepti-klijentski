@@ -123,3 +123,12 @@ h1 {
     margin: 0;
   }
 }
+
+.opis-fotografije {
+  display: grid;
+  gap: 0.15rem;
+
+  .recept {
+    font: var(--mat-sys-body-small);
+  }
+}

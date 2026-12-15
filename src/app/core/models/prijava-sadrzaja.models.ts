@@ -28,10 +28,23 @@ export interface PrijavaSadrzajaOdgovor {
   receptId: number | null;
   nazivRecepta: string | null;
   fotografija: string | null;
+  fotografijaId: number | null;
   komentar: string | null;
   komentarId: number | null;
   razlog: string;
   datumPodnosenja: string;
   status: StatusPrijave;
   razlogOdbijanja: string | null;
+}
+
+//Parametri adrese recepta koji vode do prijavljenog sadrzaja (S2-13):
+//komentar (i fotografija uz komentar) se istice preko ?komentar=, ostale fotografije preko ?fotografija=
+export function parametriMesta(sadrzaj: {
+  komentarId: number | null;
+  fotografijaId: number | null;
+}): Record<string, number> {
+  if (sadrzaj.komentarId) {
+    return { komentar: sadrzaj.komentarId };
+  }
+  return sadrzaj.fotografijaId ? { fotografija: sadrzaj.fotografijaId } : {};
 }

@@ -46,7 +46,19 @@
             @default {
               <div class="fotografija">
                 <img [src]="adresa(prijava.fotografija)" alt="Prijavljena fotografija" />
-                <span>Fotografija</span>
+                <div class="opis-fotografije">
+                  <span>Fotografija</span>
+                  @if (prijava.receptId) {
+                    <a
+                      class="recept"
+                      [routerLink]="['/recepti', prijava.receptId]"
+                      [queryParams]="parametriMesta(prijava)"
+                    >
+                      {{ prijava.komentarId ? 'Uz komentar na receptu' : 'Na receptu' }}
+                      {{ prijava.nazivRecepta }}
+                    </a>
+                  }
+                </div>
               </div>
             }
           }
