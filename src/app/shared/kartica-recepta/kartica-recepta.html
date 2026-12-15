@@ -1,14 +1,14 @@
 <a class="veza" [routerLink]="['/recepti', recept().id]">
   <mat-card class="kartica" appearance="outlined">
-    @if (slikaNijeUcitana()) {
-      <div class="bez-slike">Bez slike</div>
-    } @else {
+    @if (!slikaNijeUcitana() && slika(); as adresa) {
       <img
         class="slika"
-        [src]="slika()"
+        [src]="adresa"
         [alt]="recept().naziv"
         (error)="slikaNijeUcitana.set(true)"
       />
+    } @else {
+      <div class="bez-slike">Bez slike</div>
     }
 
     <mat-card-content class="sadrzaj">

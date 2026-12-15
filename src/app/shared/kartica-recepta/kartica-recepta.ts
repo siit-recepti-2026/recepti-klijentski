@@ -17,8 +17,11 @@ export class KarticaRecepta {
 
   protected readonly slikaNijeUcitana = signal(false);
 
-  protected readonly slika = computed(() => ADRESA_SERVERA + this.recept().glavnaFotografija);
-
+  //Bez glavne fotografije (uklonio ju je administrator, S2-14) kartica prikazuje "Bez slike"
+  protected readonly slika = computed(() => {
+    const putanja = this.recept().glavnaFotografija;
+    return putanja ? ADRESA_SERVERA + putanja : null;
+  });
   protected readonly tipovi = computed(() => {
     const r = this.recept();
     return [r.tipJela, ...r.tipoviObroka, ...r.tipoviIshrane].join(' · ');

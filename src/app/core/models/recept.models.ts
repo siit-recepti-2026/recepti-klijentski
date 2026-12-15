@@ -14,7 +14,8 @@ export interface ReceptKarticaOdgovor {
   alergeni: string[];
   brojPorcija: number;
   ukupnoVremePripremeMin: number;
-  glavnaFotografija: string;
+  //null kad je administrator uklonio glavnu fotografiju (S2-14)
+  glavnaFotografija: string | null;
   prosecnaOcena: number;
   brojOcena: number;
 }
