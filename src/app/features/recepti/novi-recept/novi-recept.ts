@@ -9,6 +9,7 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
+import { ErrorStateMatcher } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { GRUPE_REGIONA, Region } from '../../../core/data/regioni';
@@ -44,6 +45,17 @@ type KorakForma = FormGroup<{
   trajanjeMin: FormControl<number | null>;
   fotografije: FormControl<SlikaOdgovor[]>;
 }>;
+
+//Greska "trajanje je obavezno" je na celom koraku (zavisi od tipa pripreme), a ne na polju trajanja.
+//Ovaj matcher kaze polju trajanja da je i tada u gresci, pa se poruka prikazuje ispod njega.
+class TrajanjeErrorStateMatcher implements ErrorStateMatcher {
+  isErrorState(control: AbstractControl | null): boolean {
+    if (!control?.touched) {
+      return false;
+    }
+    return control.invalid || !!control.parent?.hasError('trajanjeObavezno');
+  }
+}
 
 //Tipovi pripreme za koje trajanje nije obavezno (isto pravilo kao na serveru)
 const BEZ_TRAJANJA: TipPripreme[] = ['BEZ_TERMICKE_OBRADE', 'OSTALO'];
@@ -106,6 +118,7 @@ export class NoviRecept {
 
   protected readonly maxOpisKoraka = MAX_OPIS_KORAKA;
   protected readonly maxPrica = MAX_PRICA;
+  protected readonly trajanjeMatcher = new TrajanjeErrorStateMatcher();
   protected readonly jedinice = Object.keys(NAZIVI_JEDINICA) as MernaJedinica[];
   protected readonly naziviJedinica = NAZIVI_JEDINICA;
   protected readonly tipoviPripreme = Object.keys(NAZIVI_TIPOVA_PRIPREME) as TipPripreme[];
