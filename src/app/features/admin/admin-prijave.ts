@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import {
   AfterViewInit,
   Component,
@@ -10,10 +10,13 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, Validators } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, MatPaginatorIntl } from '@angular/material/paginator';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import { finalize } from 'rxjs';
+import { filter, finalize, of, switchMap, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   NAZIVI_STATUSA,
@@ -22,6 +25,10 @@ import {
   parametriMesta,
 } from '../../core/models/prijava-sadrzaja.models';
 import { ADRESA_SERVERA } from '../../core/services/slika.service';
+import {
+  DijalogPotvrde,
+  PodaciDijalogaPotvrde,
+} from '../../shared/dijalog-potvrde/dijalog-potvrde';
 
 //Prijava kako je vraca GET /api/admin/prijave
 export interface AdminPrijava {
@@ -44,6 +51,16 @@ export interface AdminPrijava {
 }
 
 type Prikaz = 'aktivne' | 'obradjene';
+type Odluka = 'prihvati' | 'odbij';
+
+//Telo zahteva POST /api/admin/prijave/{id}/odluka (S2-14)
+interface OdlukaOPrijaviZahtev {
+  prihvacena: boolean;
+  ukloniSadrzaj: boolean;
+  razlogOdbijanja: string | null;
+}
+
+export const MAKS_DUZINA_RAZLOGA = 1000;
 
 const NAZIVI_VRSTA: Record<VrstaSadrzaja, string> = {
   RECEPT: 'Recept',
@@ -68,6 +85,8 @@ function jeAktivna(prijava: AdminPrijava): boolean {
 export class AdminPrijave implements AfterViewInit {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
   private readonly url = `${environment.apiUrl}/admin/prijave`;
 
   @ViewChild(MatSort) private sortiranje!: MatSort;
@@ -90,6 +109,21 @@ export class AdminPrijave implements AfterViewInit {
   protected readonly ucitavanje = signal(true);
   protected readonly greska = signal(false);
   protected readonly parametriMesta = parametriMesta;
+
+  //Odluka o otvorenoj prijavi (S2-14)
+  protected readonly odluka = signal<Odluka | null>(null);
+  protected readonly ukloniSadrzaj = new FormControl(true, { nonNullable: true });
+  protected readonly razlogOdbijanja = new FormControl('', {
+    nonNullable: true,
+    validators: [
+      Validators.required,
+      Validators.pattern(/\S/),
+      Validators.maxLength(MAKS_DUZINA_RAZLOGA),
+    ],
+  });
+  protected readonly maksDuzinaRazloga = MAKS_DUZINA_RAZLOGA;
+  protected readonly slanje = signal(false);
+  protected readonly greskaOdluke = signal<string | null>(null);
 
   constructor() {
     const paginator = inject(MatPaginatorIntl);
@@ -137,7 +171,8 @@ export class AdminPrijave implements AfterViewInit {
   }
 
   protected ucitaj(): void {
-    this.ucitavanje.set(true);
+    //Posle odluke se lista osvezava bez poruke o ucitavanju, da tabela ne nestane
+    this.ucitavanje.set(this.sve().length === 0);
     this.greska.set(false);
     this.http
       .get<AdminPrijava[]>(this.url)
@@ -164,6 +199,94 @@ export class AdminPrijave implements AfterViewInit {
 
   protected otvori(prijava: AdminPrijava): void {
     this.otvorena.set(prijava);
+    this.odluka.set(null);
+    this.ukloniSadrzaj.reset(true);
+    this.razlogOdbijanja.reset('');
+    this.greskaOdluke.set(null);
+  }
+
+  protected izaberiOdluku(odluka: Odluka): void {
+    this.odluka.set(odluka);
+    this.greskaOdluke.set(null);
+  }
+
+  //Uklanjanje sadrzaja se potvrdjuje dijalogom; odbijanje i prihvatanje bez uklanjanja idu odmah
+  protected sacuvajOdluku(prijava: AdminPrijava): void {
+    const odluka = this.odluka();
+    if (odluka === null || this.slanje()) {
+      return;
+    }
+    if (odluka === 'odbij' && this.razlogOdbijanja.invalid) {
+      this.razlogOdbijanja.markAsTouched();
+      return;
+    }
+    const ukloni = odluka === 'prihvati' && !prijava.sadrzajUklonjen && this.ukloniSadrzaj.value;
+    const zahtev: OdlukaOPrijaviZahtev = {
+      prihvacena: odluka === 'prihvati',
+      ukloniSadrzaj: ukloni,
+      razlogOdbijanja: odluka === 'odbij' ? this.razlogOdbijanja.value.trim() : null,
+    };
+    const potvrda = ukloni
+      ? this.dialog
+          .open<DijalogPotvrde, PodaciDijalogaPotvrde, boolean>(DijalogPotvrde, {
+            data: {
+              naslov: 'Uklanjanje sadržaja',
+              poruka: this.porukaUklanjanja(prijava),
+              tekstPotvrde: 'Ukloni',
+            },
+          })
+          .afterClosed()
+      : of(true);
+
+    potvrda
+      .pipe(
+        filter((potvrdjeno) => potvrdjeno === true),
+        tap(() => {
+          this.slanje.set(true);
+          this.greskaOdluke.set(null);
+        }),
+        switchMap(() => this.http.post<AdminPrijava>(`${this.url}/${prijava.id}/odluka`, zahtev)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (obradjena) => {
+          this.slanje.set(false);
+          this.otvorena.set(obradjena);
+          //Osvezava se cela lista, jer uklanjanje menja i druge prijave istog sadrzaja
+          this.ucitaj();
+          this.snackBar.open(
+            obradjena.status === 'PRIHVACENA' ? 'Prijava je prihvaćena.' : 'Prijava je odbijena.',
+            'U redu',
+            { duration: 5000 },
+          );
+        },
+        error: (greska: HttpErrorResponse) => {
+          this.slanje.set(false);
+          this.greskaOdluke.set(
+            greska.status === 409
+              ? 'O ovoj prijavi je već odlučeno. Osveži stranicu.'
+              : 'Odluka nije sačuvana. Pokušaj ponovo.',
+          );
+        },
+      });
+  }
+
+  //Sta tacno nestaje kad se sadrzaj ukloni
+  protected tekstUklanjanja(prijava: AdminPrijava): string {
+    if (prijava.vrsta === 'KOMENTAR') {
+      return 'Ukloni komentar (i odgovore na njega)';
+    }
+    return prijava.vrsta === 'FOTOGRAFIJA' ? 'Ukloni fotografiju' : 'Ukloni recept';
+  }
+
+  private porukaUklanjanja(prijava: AdminPrijava): string {
+    if (prijava.vrsta === 'KOMENTAR') {
+      return 'Komentar i svi odgovori na njega više neće biti vidljivi korisnicima.';
+    }
+    if (prijava.vrsta === 'FOTOGRAFIJA') {
+      return 'Fotografija više neće biti vidljiva korisnicima.';
+    }
+    return `Recept „${prijava.nazivRecepta}“ više neće biti vidljiv korisnicima.`;
   }
 
   protected vrsta(prijava: AdminPrijava): string {

@@ -118,7 +118,7 @@
         }
 
         @if (p.sadrzajUklonjen) {
-          <p class="uklonjen">Sadržaj je već uklonjen i korisnici ga ne vide.</p>
+          <p class="uklonjen">Sadržaj je uklonjen i korisnici ga više ne vide.</p>
         } @else if (p.receptId) {
           <a
             mat-stroked-button
@@ -163,7 +163,60 @@
         }
       </dl>
 
-      <button mat-button type="button" class="zatvori" (click)="otvorena.set(null)">Zatvori</button>
+      @if (p.status === 'NOVA') {
+        <section class="odluka" aria-labelledby="naslov-odluke">
+          <h3 id="naslov-odluke">Odluka</h3>
+          <mat-button-toggle-group
+            [value]="odluka()"
+            (change)="izaberiOdluku($event.value)"
+            aria-label="Odluka o prijavi"
+            hideSingleSelectionIndicator
+          >
+            <mat-button-toggle value="prihvati">Prihvati</mat-button-toggle>
+            <mat-button-toggle value="odbij">Odbij</mat-button-toggle>
+          </mat-button-toggle-group>
+
+          @if (odluka() === 'prihvati') {
+            @if (p.sadrzajUklonjen) {
+              <p class="napomena">Sadržaj je već uklonjen, pa će prijava samo biti prihvaćena.</p>
+            } @else {
+              <mat-checkbox [formControl]="ukloniSadrzaj">{{ tekstUklanjanja(p) }}</mat-checkbox>
+            }
+          } @else if (odluka() === 'odbij') {
+            <mat-form-field appearance="outline" class="polje-razloga">
+              <mat-label>Razlog odbijanja</mat-label>
+              <textarea
+                matInput
+                rows="3"
+                [formControl]="razlogOdbijanja"
+                [maxlength]="maksDuzinaRazloga"
+              ></textarea>
+              <mat-hint>Podnosilac dobija ovaj razlog u notifikaciji.</mat-hint>
+              <mat-error>Razlog odbijanja je obavezan</mat-error>
+            </mat-form-field>
+          }
+
+          @if (greskaOdluke()) {
+            <p class="greska" role="alert">{{ greskaOdluke() }}</p>
+          }
+
+          <div class="dugmad">
+            <button mat-button type="button" (click)="otvorena.set(null)">Zatvori</button>
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="odluka() === null || slanje()"
+              (click)="sacuvajOdluku(p)"
+            >
+              Sačuvaj odluku
+            </button>
+          </div>
+        </section>
+      } @else {
+        <button mat-button type="button" class="zatvori" (click)="otvorena.set(null)">
+          Zatvori
+        </button>
+      }
     </section>
   }
 </section>
