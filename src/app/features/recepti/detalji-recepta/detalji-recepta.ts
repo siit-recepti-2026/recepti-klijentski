@@ -11,8 +11,8 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute } from '@angular/router';
-import { catchError, map, of, switchMap, tap } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
+import { catchError, filter, map, of, switchMap, tap } from 'rxjs';
 import { NAZIVI_JEDINICA } from '../../../core/models/namirnica.models';
 import { LokacijaOdgovor, SlikaOdgovor } from '../../../core/models/profil.models';
 import {
@@ -27,6 +27,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuthService } from '../../../core/services/auth.service';
 import { DijalogPrijave, PodaciDijalogaPrijave } from '../dijalog-prijave/dijalog-prijave';
+import {
+  DijalogPotvrde,
+  PodaciDijalogaPotvrde,
+} from '../../../shared/dijalog-potvrde/dijalog-potvrde';
 
 type Stanje = 'ucitavanje' | 'prikaz' | 'ne-postoji' | 'greska';
 
@@ -47,6 +51,8 @@ const DATUM = new Intl.DateTimeFormat('sr-Latn-RS', {
 })
 export class DetaljiRecepta {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
   private readonly receptService = inject(ReceptService);
   private readonly naslov = inject(Title);
   private readonly dialog = inject(MatDialog);
@@ -54,11 +60,18 @@ export class DetaljiRecepta {
   private readonly destroyRef = inject(DestroyRef);
 
   //Prijava sadrzaja je samo za prijavljene korisnike (S2-11)
-  protected readonly prijavljen = inject(AuthService).prijavljen;
+  protected readonly prijavljen = this.authService.prijavljen;
 
   protected readonly stanje = signal<Stanje>('ucitavanje');
   protected readonly recept = signal<ReceptDetaljiOdgovor | null>(null);
   protected readonly glavnaNijeUcitana = signal(false);
+  protected readonly brisanjeUToku = signal(false);
+
+  //Brisanje recepta je dostupno samo autoru (S1-17); server to proverava i sam
+  protected readonly mojRecept = computed(() => {
+    const r = this.recept();
+    return r !== null && this.authService.korisnickoIme() === r.autor;
+  });
 
   //Fotografija do koje se stranica spusta kad se dolazi sa prijave (/recepti/5?fotografija=12) (S2-13)
   protected readonly istaknutaFotografija = toSignal(
@@ -170,6 +183,39 @@ export class DetaljiRecepta {
       slika: this.adresa(fotografija.url),
       fotografijaId: fotografija.id,
     });
+  }
+
+  //Posle potvrde recept se logicki brise, a autor se vraca na svoj profil (S1-17)
+  protected obrisiRecept(recept: ReceptDetaljiOdgovor): void {
+    this.dialog
+      .open<DijalogPotvrde, PodaciDijalogaPotvrde, boolean>(DijalogPotvrde, {
+        data: {
+          naslov: 'Brisanje recepta',
+          poruka: `Obrisati recept „${recept.naziv}“? Recept više neće biti vidljiv u aplikaciji.`,
+          tekstPotvrde: 'Obriši',
+        },
+      })
+      .afterClosed()
+      .pipe(
+        filter((potvrdjeno) => potvrdjeno === true),
+        tap(() => this.brisanjeUToku.set(true)),
+        switchMap(() => this.receptService.obrisi(recept.id)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          this.snackBar.open('Recept je obrisan.', 'U redu', { duration: 5000 });
+          this.router.navigate(['/profil', recept.autor]);
+        },
+        error: (greska: HttpErrorResponse) => {
+          this.brisanjeUToku.set(false);
+          const poruka =
+            greska.status === 404
+              ? 'Recept ne postoji ili je već obrisan.'
+              : 'Brisanje nije uspelo. Pokušajte ponovo.';
+          this.snackBar.open(poruka, 'U redu', { duration: 5000 });
+        },
+      });
   }
 
   //Dijalog salje prijavu; posle uspesnog slanja korisnik dobija potvrdu

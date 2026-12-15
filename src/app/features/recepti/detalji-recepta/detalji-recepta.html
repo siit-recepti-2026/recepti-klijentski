@@ -92,15 +92,29 @@
               </ul>
 
               @if (prijavljen()) {
-                <button
-                  mat-stroked-button
-                  type="button"
-                  class="prijavi-recept"
-                  (click)="prijaviRecept(r)"
-                >
-                  <mat-icon fontSet="material-symbols-outlined">flag</mat-icon>
-                  Prijavi recept
-                </button>
+                <div class="akcije">
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    class="prijavi-recept"
+                    (click)="prijaviRecept(r)"
+                  >
+                    <mat-icon fontSet="material-symbols-outlined">flag</mat-icon>
+                    Prijavi recept
+                  </button>
+                  @if (mojRecept()) {
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      class="obrisi-recept"
+                      [disabled]="brisanjeUToku()"
+                      (click)="obrisiRecept(r)"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+                      Obriši recept
+                    </button>
+                  }
+                </div>
               }
             </div>
           </header>

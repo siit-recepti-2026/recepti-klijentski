@@ -40,6 +40,11 @@ export class ReceptService {
     return this.http.post<ReceptDetaljiOdgovor>(this.url, zahtev);
   }
 
+  //Logicko brisanje recepta; dozvoljeno samo autoru, odgovor nema telo (S1-17)
+  obrisi(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}`);
+  }
+
   //Aktivni tipovi jela, obroka i ishrane za izbor u formi
   tipovi(): Observable<TipoviReceptaOdgovor> {
     return this.http.get<TipoviReceptaOdgovor>(`${environment.apiUrl}/tipovi-recepta`);

@@ -85,8 +85,14 @@ mat-icon {
   color: var(--mat-sys-on-surface);
 }
 
-.prijavi-recept {
-  align-self: flex-start;
+.akcije {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.obrisi-recept {
+  --mat-button-outlined-label-text-color: var(--mat-sys-error);
 }
 
 .bez-slike {
