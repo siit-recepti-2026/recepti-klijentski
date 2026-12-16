@@ -8,6 +8,63 @@ h1 {
   font: var(--mat-sys-headline-medium);
 }
 
+.raspored {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, 18rem);
+  align-items: start;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.rezultati {
+  box-sizing: border-box;
+  max-height: clamp(22rem, 62vh, 42rem);
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 1rem;
+  background: var(--mat-sys-surface-container-low);
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font: var(--mat-sys-title-large);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li {
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  li button {
+    display: grid;
+    gap: 0.125rem;
+    width: 100%;
+    padding: 0.75rem 0.5rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  li button:hover,
+  li button:focus-visible {
+    background: var(--mat-sys-surface-container-high);
+  }
+
+  li span {
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
 .mapa {
   height: clamp(22rem, 62vh, 42rem);
   isolation: isolate;
@@ -25,4 +82,10 @@ h1 {
 
 .izvor-lokacija a {
   color: inherit;
+}
+
+@media (max-width: 48rem) {
+  .raspored {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

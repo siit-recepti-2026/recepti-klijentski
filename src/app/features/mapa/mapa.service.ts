@@ -12,11 +12,13 @@ export interface ReceptNaMapi {
   geografskaDuzina: number;
 }
 
+export type NacinPrikazaMape = 'REGION_AUTORA' | 'POREKLO';
+
 @Injectable({ providedIn: 'root' })
 export class MapaService {
   private readonly http = inject(HttpClient);
 
-  recepti() {
-    return this.http.get<ReceptNaMapi[]>(`${environment.apiUrl}/recepti/mapa`);
+  recepti(prema: NacinPrikazaMape) {
+    return this.http.get<ReceptNaMapi[]>(`${environment.apiUrl}/recepti/mapa`, { params: { prema } });
   }
 }
