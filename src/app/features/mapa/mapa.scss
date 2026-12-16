@@ -1,0 +1,28 @@
+.mapa-stranica {
+  width: min(100% - 2rem, 76rem);
+  margin: 1.5rem auto 2rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font: var(--mat-sys-headline-medium);
+}
+
+.mapa {
+  height: clamp(22rem, 62vh, 42rem);
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 1rem;
+  background: var(--mat-sys-surface-container-high);
+}
+
+.izvor-lokacija {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.izvor-lokacija a {
+  color: inherit;
+}

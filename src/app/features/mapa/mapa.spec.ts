@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { Mapa } from './mapa';
+import { MapaService } from './mapa.service';
 
 describe('Mapa', () => {
   let component: Mapa;
@@ -8,6 +10,7 @@ describe('Mapa', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [Mapa],
+      providers: [{ provide: MapaService, useValue: { recepti: () => of([]) } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Mapa);
@@ -17,5 +20,6 @@ describe('Mapa', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.leaflet-control-zoom')).not.toBeNull();
   });
 });

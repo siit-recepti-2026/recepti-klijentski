@@ -1,1 +1,19 @@
-<p>mapa works!</p>
+<section class="mapa-stranica" aria-labelledby="naslov-mape">
+  <h1 id="naslov-mape">Mapa recepata</h1>
+  <div #mapa class="mapa" role="region" aria-label="Interaktivna mapa recepata"></div>
+  <small class="izvor-lokacija">Podaci o gradovima:
+    <a href="https://www.geonames.org/">GeoNames</a> i
+    <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a>
+  </small>
+  @if (greskaPodloge()) {
+    <p role="status">Podloga mape se trenutno ne učitava.</p>
+  }
+  @if (ucitavanje()) {
+    <p role="status">Učitavanje recepata…</p>
+  } @else if (greska()) {
+    <p role="alert">Recepti za mapu trenutno nisu dostupni.</p>
+    <button mat-stroked-button type="button" (click)="ucitajRecepte()">Pokušaj ponovo</button>
+  } @else if (!brojRecepata()) {
+    <p role="status">Nema recepata za prikaz na mapi.</p>
+  }
+</section>
