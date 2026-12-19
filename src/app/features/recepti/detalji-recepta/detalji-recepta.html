@@ -57,6 +57,11 @@
                   {{ porcije() }}
                 </li>
               </ul>
+              <app-ocena-recepta
+                [receptId]="r.id"
+                [autor]="r.autor"
+                (ocenjeno)="azurirajOcenu($event)"
+              />
 
               <div class="cipovi">
                 @for (tip of tipovi(); track tip) {

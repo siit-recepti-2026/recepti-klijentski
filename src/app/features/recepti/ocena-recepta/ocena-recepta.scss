@@ -1,0 +1,70 @@
+.ocenjivanje {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.oznaka {
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.zvezdice {
+  display: flex;
+}
+
+//Obicno dugme bez Material okvira, da zvezdice stoje jedna do druge
+.zvezdica {
+  display: flex;
+  padding: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  //Prazna zvezdica je puna siva, a izabrana puna zlatna
+  color: var(--mat-sys-outline-variant);
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+  }
+
+  mat-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 32px;
+    font-variation-settings: 'FILL' 1;
+    transition:
+      transform 0.1s,
+      color 0.1s;
+  }
+
+  &:hover:not(:disabled) mat-icon {
+    transform: scale(1.15);
+  }
+}
+
+//Popunjena zvezdica u zlatnoj boji (do ocene, ili do zvezdice iznad koje je mis)
+.zvezdica mat-icon.puna {
+  color: #e3a008;
+}
+
+//Status zauzima ceo red ispod zvezdica
+.status {
+  flex-basis: 100%;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.greska {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-error);
+}
+
+.poziv {
+  justify-self: start;
+}
