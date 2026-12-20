@@ -13,6 +13,7 @@ import {
   JedinicaVremena,
   PRAZNI_FILTERI,
   brojAktivnihFiltera,
+  istiFilteri,
 } from '../../../core/services/pretraga.service';
 
 //Minimalno vreme ne sme biti vece od maksimalnog
@@ -20,11 +21,6 @@ function vremeOdDo(grupa: AbstractControl): ValidationErrors | null {
   const od = grupa.get('vremeOd')?.value as number | null;
   const doVreme = grupa.get('vremeDo')?.value as number | null;
   return od !== null && doVreme !== null && od > doVreme ? { vremeOdDo: true } : null;
-}
-
-//Isti filteri se porede po sadrzaju, da se ne salje zahtev kad se nista nije promenilo
-function isti(a: Filteri, b: Filteri): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
 }
 
 //Filteri pretrage po tipovima, tipu pripreme i vremenu pripreme (S2-02).
@@ -68,21 +64,24 @@ export class FilteriPretrage {
       .pipe(takeUntilDestroyed())
       .subscribe({ next: (tipovi) => this.tipovi.set(tipovi), error: () => this.tipovi.set(null) });
 
-    //Kad se filteri promene spolja (adresa, "nazad", ponistavanje), forma ih preuzima bez slanja nove promene
+    //Kad se filteri promene spolja (adresa, "nazad", ponistavanje), forma ih preuzima bez slanja nove promene.
+    //Efekat se pokrece samo kad se filteri zaista promene (signal u roditelju ih poredi po sadrzaju), pa promena
+    //naziva ili strane ne brise ono sto korisnik upravo unosi (npr. vreme "od 50 do 10" koje jos nije ispravno)
     effect(() => {
       const filteri = this.filteri();
-      if (!isti(filteri, this.vrednost())) {
+      if (!istiFilteri(filteri, this.vrednost())) {
         this.forma.setValue(filteri, { emitEvent: false });
       }
     });
 
-    //Promena se javlja kad korisnik zastane (400 ms), samo ako je forma ispravna i ako se nesto promenilo
+    //Promena se javlja kad korisnik zastane (400 ms), samo ako je forma ispravna i ako se nesto promenilo.
+    //Vrednost se cita posle pauze, pa se uvek salje ono sto je trenutno u formi
     this.forma.valueChanges
       .pipe(
         debounceTime(400),
         filter(() => this.forma.valid),
         map(() => this.vrednost()),
-        filter((filteri) => !isti(filteri, this.filteri())),
+        filter((filteri) => !istiFilteri(filteri, this.filteri())),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((filteri) => this.promena.emit(filteri));

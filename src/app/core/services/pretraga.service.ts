@@ -36,6 +36,29 @@ export function brojAktivnihFiltera(filteri: Filteri): number {
   return liste.filter((lista) => lista.length > 0).length + vreme;
 }
 
+//Isti filteri po sadrzaju; redosled izabranih tipova nije bitan ([1, 3] je isto sto i [3, 1])
+export function istiFilteri(a: Filteri, b: Filteri): boolean {
+  const isteListe = (x: (number | string)[], y: (number | string)[]) =>
+    x.length === y.length && x.every((vrednost) => y.includes(vrednost));
+  return (
+    isteListe(a.tipJela, b.tipJela) &&
+    isteListe(a.tipObroka, b.tipObroka) &&
+    isteListe(a.tipIshrane, b.tipIshrane) &&
+    isteListe(a.tipPripreme, b.tipPripreme) &&
+    a.vremeOd === b.vremeOd &&
+    a.vremeDo === b.vremeDo &&
+    a.jedinica === b.jedinica
+  );
+}
+
+//Server prima vreme kao ceo broj (int); veci broj ne bi mogao da se procita, a nijedan recept ne traje toliko
+const MAKS_MINUTA = 2_147_483_647;
+
+//Vreme u izabranoj jedinici pretvara u cele minute (1,5 h = 90 min)
+function uMinute(vreme: number, jedinica: JedinicaVremena): number {
+  return Math.min(Math.round(vreme * (jedinica === 'h' ? 60 : 1)), MAKS_MINUTA);
+}
+
 //Uslovi pretrage: naziv (S2-01), filteri (S2-02) i strana
 export interface UsloviPretrage extends Filteri {
   naziv: string;
@@ -66,12 +89,11 @@ export class PretragaService {
         params = params.append(ime, vrednost);
       }
     }
-    const minuta = uslovi.jedinica === 'h' ? 60 : 1;
     if (uslovi.vremeOd !== null) {
-      params = params.set('vremeOd', Math.round(uslovi.vremeOd * minuta));
+      params = params.set('vremeOd', uMinute(uslovi.vremeOd, uslovi.jedinica));
     }
     if (uslovi.vremeDo !== null) {
-      params = params.set('vremeDo', Math.round(uslovi.vremeDo * minuta));
+      params = params.set('vremeDo', uMinute(uslovi.vremeDo, uslovi.jedinica));
     }
     return this.http.get<Strana<ReceptKarticaOdgovor>>(this.url, { params });
   }
