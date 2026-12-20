@@ -7,7 +7,7 @@ import { Strana } from '../models/strana.models';
 
 export type JedinicaVremena = 'min' | 'h';
 
-//Filteri pretrage (S2-02); unutar jedne liste vazi "bilo koji od izabranih", a izmedju filtera "i"
+//Filteri pretrage (S2-02, S2-03); unutar jedne liste vazi "bilo koji od izabranih", a izmedju filtera "i"
 export interface Filteri {
   tipJela: number[];
   tipObroka: number[];
@@ -17,6 +17,8 @@ export interface Filteri {
   vremeOd: number | null;
   vremeDo: number | null;
   jedinica: JedinicaVremena;
+  //Id-jevi alergena koje recept ne sme da sadrzi (S2-03)
+  bezAlergena: number[];
 }
 
 export const PRAZNI_FILTERI: Filteri = {
@@ -27,24 +29,35 @@ export const PRAZNI_FILTERI: Filteri = {
   vremeOd: null,
   vremeDo: null,
   jedinica: 'min',
+  bezAlergena: [],
 };
 
 //Koliko je filtera izabrano (vreme se broji kao jedan filter)
 export function brojAktivnihFiltera(filteri: Filteri): number {
-  const liste = [filteri.tipJela, filteri.tipObroka, filteri.tipIshrane, filteri.tipPripreme];
+  const liste = [
+    filteri.tipJela,
+    filteri.tipObroka,
+    filteri.tipIshrane,
+    filteri.tipPripreme,
+    filteri.bezAlergena,
+  ];
   const vreme = filteri.vremeOd !== null || filteri.vremeDo !== null ? 1 : 0;
   return liste.filter((lista) => lista.length > 0).length + vreme;
 }
 
-//Isti filteri po sadrzaju; redosled izabranih tipova nije bitan ([1, 3] je isto sto i [3, 1])
+//Isti filteri po sadrzaju; redosled izabranih tipova nije bitan ([1, 3] je isto sto i [3, 1]).
+//Provera ide u oba smera, pa ni lista sa ponovljenim id-jem ([1, 1]) nije ista kao [1, 3]
 export function istiFilteri(a: Filteri, b: Filteri): boolean {
   const isteListe = (x: (number | string)[], y: (number | string)[]) =>
-    x.length === y.length && x.every((vrednost) => y.includes(vrednost));
+    x.length === y.length &&
+    x.every((vrednost) => y.includes(vrednost)) &&
+    y.every((vrednost) => x.includes(vrednost));
   return (
     isteListe(a.tipJela, b.tipJela) &&
     isteListe(a.tipObroka, b.tipObroka) &&
     isteListe(a.tipIshrane, b.tipIshrane) &&
     isteListe(a.tipPripreme, b.tipPripreme) &&
+    isteListe(a.bezAlergena, b.bezAlergena) &&
     a.vremeOd === b.vremeOd &&
     a.vremeDo === b.vremeDo &&
     a.jedinica === b.jedinica
@@ -66,7 +79,7 @@ export interface UsloviPretrage extends Filteri {
   velicina: number;
 }
 
-//Poziv servera za pretragu i filtriranje recepata (S2-01, S2-02)
+//Poziv servera za pretragu i filtriranje recepata (S2-01 - S2-03)
 @Injectable({ providedIn: 'root' })
 export class PretragaService {
   private readonly http = inject(HttpClient);
@@ -83,6 +96,7 @@ export class PretragaService {
       ['tipObroka', uslovi.tipObroka],
       ['tipIshrane', uslovi.tipIshrane],
       ['tipPripreme', uslovi.tipPripreme],
+      ['bezAlergena', uslovi.bezAlergena],
     ];
     for (const [ime, vrednosti] of liste) {
       for (const vrednost of vrednosti) {

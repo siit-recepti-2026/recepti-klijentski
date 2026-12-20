@@ -22,13 +22,14 @@ import {
 const PODRAZUMEVANA_VELICINA = 12;
 const VELICINE_STRANE = [12, 24, 48];
 
-//Id-jevi iz ponovljenog parametra (?tipJela=1&tipJela=3); neispravne vrednosti se preskacu.
+//Id-jevi iz ponovljenog parametra (?tipJela=1&tipJela=3); neispravne i ponovljene vrednosti se preskacu.
 //isSafeInteger odbacuje i prevelike brojeve (npr. 99999999999999999999), koje server ne bi mogao da procita
 function idjevi(parametri: ParamMap, ime: string): number[] {
-  return parametri
+  const ispravni = parametri
     .getAll(ime)
     .map(Number)
     .filter((id) => Number.isSafeInteger(id) && id > 0);
+  return [...new Set(ispravni)];
 }
 
 //Broj veci ili jednak 0, ili null ako ga nema ili nije ispravan (prazno, razmak, "abc", -5)
@@ -40,9 +41,10 @@ function vreme(parametri: ParamMap, ime: string): number | null {
 
 //Samo tipovi pripreme koji postoje; hasOwn, a ne "in", jer bi "in" propustio i "toString" ili "constructor"
 function tipoviPripreme(parametri: ParamMap): TipPripreme[] {
-  return parametri
+  const ispravni = parametri
     .getAll('tipPripreme')
     .filter((tip): tip is TipPripreme => Object.hasOwn(NAZIVI_TIPOVA_PRIPREME, tip));
+  return [...new Set(ispravni)];
 }
 
 //Uslovi pretrage citaju se iz adrese (/pretraga?naziv=pica&tipJela=2&strana=2), pa rade "nazad" i deljenje linka.
@@ -65,6 +67,7 @@ function usloviIzAdrese(parametri: ParamMap): UsloviPretrage {
     tipObroka: idjevi(parametri, 'tipObroka'),
     tipIshrane: idjevi(parametri, 'tipIshrane'),
     tipPripreme: tipoviPripreme(parametri),
+    bezAlergena: idjevi(parametri, 'bezAlergena'),
     vremeOd,
     vremeDo,
     //Jedinica ima smisla samo uz zadato vreme
@@ -118,6 +121,7 @@ export class Pretraga {
             vremeOd: uslovi.vremeOd,
             vremeDo: uslovi.vremeDo,
             jedinica: uslovi.jedinica,
+            bezAlergena: uslovi.bezAlergena,
           });
           this.ucitavanje.set(true);
           this.greska.set(false);
@@ -185,6 +189,7 @@ export class Pretraga {
         tipObroka: filteri.tipObroka.length ? filteri.tipObroka : null,
         tipIshrane: filteri.tipIshrane.length ? filteri.tipIshrane : null,
         tipPripreme: filteri.tipPripreme.length ? filteri.tipPripreme : null,
+        bezAlergena: filteri.bezAlergena.length ? filteri.bezAlergena : null,
         vremeOd: filteri.vremeOd,
         vremeDo: filteri.vremeDo,
         jedinica: imaVreme && filteri.jedinica === 'h' ? 'h' : null,

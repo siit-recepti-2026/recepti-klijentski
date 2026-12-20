@@ -1,7 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { PRAZNI_FILTERI, PretragaService, UsloviPretrage, istiFilteri } from './pretraga.service';
+import {
+  PRAZNI_FILTERI,
+  PretragaService,
+  UsloviPretrage,
+  brojAktivnihFiltera,
+  istiFilteri,
+} from './pretraga.service';
 
 describe('PretragaService', () => {
   let servis: PretragaService;
@@ -40,6 +46,17 @@ describe('PretragaService', () => {
     expect(p.has('tipJela')).toBe(false);
   });
 
+  it('salje alergene koje recept ne sme da sadrzi kao ponovljen parametar', () => {
+    expect(parametri({ bezAlergena: [2, 7] }).getAll('bezAlergena')).toEqual(['2', '7']);
+  });
+
+  it('broji alergene kao jedan filter', () => {
+    expect(brojAktivnihFiltera({ ...PRAZNI_FILTERI, bezAlergena: [2, 7] })).toBe(1);
+    expect(
+      brojAktivnihFiltera({ ...PRAZNI_FILTERI, bezAlergena: [2], tipObroka: [1], vremeDo: 30 }),
+    ).toBe(3);
+  });
+
   it('pretvara sate u cele minute', () => {
     const p = parametri({ vremeOd: 1, vremeDo: 1.5, jedinica: 'h' });
     expect(p.get('vremeOd')).toBe('60');
@@ -62,5 +79,13 @@ describe('PretragaService', () => {
       istiFilteri({ ...PRAZNI_FILTERI, tipJela: [1] }, { ...PRAZNI_FILTERI, tipJela: [1, 3] }),
     ).toBe(false);
     expect(istiFilteri({ ...PRAZNI_FILTERI, vremeDo: 0 }, PRAZNI_FILTERI)).toBe(false);
+    expect(istiFilteri({ ...PRAZNI_FILTERI, bezAlergena: [2] }, PRAZNI_FILTERI)).toBe(false);
+    //Ponovljen id ne sme da sakrije razliku: [1, 1] nije isto sto i [1, 3]
+    expect(
+      istiFilteri(
+        { ...PRAZNI_FILTERI, bezAlergena: [1, 1] },
+        { ...PRAZNI_FILTERI, bezAlergena: [1, 3] },
+      ),
+    ).toBe(false);
   });
 });
