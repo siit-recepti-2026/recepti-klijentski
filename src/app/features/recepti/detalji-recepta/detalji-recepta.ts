@@ -31,6 +31,7 @@ import {
   DijalogPotvrde,
   PodaciDijalogaPotvrde,
 } from '../../../shared/dijalog-potvrde/dijalog-potvrde';
+import { OcenaOdgovor } from '../../../core/models/ocena.models';
 
 type Stanje = 'ucitavanje' | 'prikaz' | 'ne-postoji' | 'greska';
 
@@ -99,6 +100,13 @@ export class DetaljiRecepta {
   });
 
   protected readonly vreme = computed(() => trajanje(this.recept()?.ukupnoVremePripremeMin ?? 0));
+
+  //Posle ocenjivanja se prosek i broj ocena osvezavaju bez ponovnog ucitavanja recepta (S2-08)
+  protected azurirajOcenu(ocena: OcenaOdgovor): void {
+    this.recept.update(
+      (r) => r && { ...r, prosecnaOcena: ocena.prosecnaOcena, brojOcena: ocena.brojOcena },
+    );
+  }
 
   protected readonly porcije = computed(() => {
     const broj = this.recept()?.brojPorcija ?? 0;
