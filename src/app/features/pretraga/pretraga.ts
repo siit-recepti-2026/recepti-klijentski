@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
 import { PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
-import { catchError, debounceTime, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
+import { catchError, debounceTime, filter, map, of, switchMap, tap } from 'rxjs';
 import { ReceptKarticaOdgovor } from '../../core/models/recept.models';
 import { Strana } from '../../core/models/strana.models';
 import { PretragaService, UsloviPretrage } from '../../core/services/pretraga.service';
@@ -49,7 +49,11 @@ export class Pretraga {
       .pipe(
         map(usloviIzAdrese),
         tap((uslovi) => {
-          this.naziv.setValue(uslovi.naziv, { emitEvent: false });
+          //Polje se menja samo kad adresa trazi drugi tekst (npr. "nazad" ili link), a ne dok korisnik kuca:
+          //inace bi razmak koji je upravo ukucao ("pileca ") nestao, jer je u adresi tekst bez razmaka
+          if (this.naziv.value.trim() !== uslovi.naziv) {
+            this.naziv.setValue(uslovi.naziv, { emitEvent: false });
+          }
           this.trazeniNaziv.set(uslovi.naziv);
           this.ucitavanje.set(true);
           this.greska.set(false);
@@ -74,7 +78,9 @@ export class Pretraga {
       .pipe(
         map((tekst) => tekst.trim()),
         debounceTime(300),
-        distinctUntilChanged(),
+        //Poredi se sa pretragom iz adrese, a ne sa prethodno ukucanim tekstom: posle klika na "Pretraga"
+        //u meniju adresa je prazna, pa ponovo ukucano "pica" mora opet da pokrene pretragu
+        filter((tekst) => tekst !== this.trazeniNaziv()),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((tekst) => this.promeniAdresu({ naziv: tekst || null, strana: null }, true));
