@@ -1,23 +1,74 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
 import { PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { catchError, debounceTime, filter, map, of, switchMap, tap } from 'rxjs';
-import { ReceptKarticaOdgovor } from '../../core/models/recept.models';
+import {
+  NAZIVI_TIPOVA_PRIPREME,
+  ReceptKarticaOdgovor,
+  TipPripreme,
+} from '../../core/models/recept.models';
 import { Strana } from '../../core/models/strana.models';
-import { PretragaService, UsloviPretrage } from '../../core/services/pretraga.service';
+import {
+  Filteri,
+  PRAZNI_FILTERI,
+  PretragaService,
+  UsloviPretrage,
+  brojAktivnihFiltera,
+  istiFilteri,
+} from '../../core/services/pretraga.service';
 
 const PODRAZUMEVANA_VELICINA = 12;
 const VELICINE_STRANE = [12, 24, 48];
 
-//Uslovi pretrage citaju se iz adrese (/pretraga?naziv=pica&strana=2), pa rade "nazad" i deljenje linka.
+//Id-jevi iz ponovljenog parametra (?tipJela=1&tipJela=3); neispravne vrednosti se preskacu.
+//isSafeInteger odbacuje i prevelike brojeve (npr. 99999999999999999999), koje server ne bi mogao da procita
+function idjevi(parametri: ParamMap, ime: string): number[] {
+  return parametri
+    .getAll(ime)
+    .map(Number)
+    .filter((id) => Number.isSafeInteger(id) && id > 0);
+}
+
+//Broj veci ili jednak 0, ili null ako ga nema ili nije ispravan (prazno, razmak, "abc", -5)
+function vreme(parametri: ParamMap, ime: string): number | null {
+  const tekst = parametri.get(ime)?.trim() ?? '';
+  const broj = Number(tekst);
+  return tekst !== '' && Number.isFinite(broj) && broj >= 0 ? broj : null;
+}
+
+//Samo tipovi pripreme koji postoje; hasOwn, a ne "in", jer bi "in" propustio i "toString" ili "constructor"
+function tipoviPripreme(parametri: ParamMap): TipPripreme[] {
+  return parametri
+    .getAll('tipPripreme')
+    .filter((tip): tip is TipPripreme => Object.hasOwn(NAZIVI_TIPOVA_PRIPREME, tip));
+}
+
+//Uslovi pretrage citaju se iz adrese (/pretraga?naziv=pica&tipJela=2&strana=2), pa rade "nazad" i deljenje linka.
 //Strana je u adresi od 1, kao sto je korisnik vidi, a serveru se salje od 0.
 function usloviIzAdrese(parametri: ParamMap): UsloviPretrage {
   const strana = Number(parametri.get('strana'));
   const velicina = Number(parametri.get('velicina'));
+  //Rucno izmenjena adresa (?vremeOd=60&vremeDo=10) se ne salje serveru, koji bi je odbio;
+  //vreme se tada zanemaruje, kao da nije zadato
+  let vremeOd = vreme(parametri, 'vremeOd');
+  let vremeDo = vreme(parametri, 'vremeDo');
+  if (vremeOd !== null && vremeDo !== null && vremeOd > vremeDo) {
+    vremeOd = null;
+    vremeDo = null;
+  }
+  const imaVreme = vremeOd !== null || vremeDo !== null;
   return {
     naziv: parametri.get('naziv')?.trim() ?? '',
+    tipJela: idjevi(parametri, 'tipJela'),
+    tipObroka: idjevi(parametri, 'tipObroka'),
+    tipIshrane: idjevi(parametri, 'tipIshrane'),
+    tipPripreme: tipoviPripreme(parametri),
+    vremeOd,
+    vremeDo,
+    //Jedinica ima smisla samo uz zadato vreme
+    jedinica: imaVreme && parametri.get('jedinica') === 'h' ? 'h' : 'min',
     strana: Number.isInteger(strana) && strana > 1 ? strana - 1 : 0,
     velicina: VELICINE_STRANE.includes(velicina) ? velicina : PODRAZUMEVANA_VELICINA,
   };
@@ -40,6 +91,10 @@ export class Pretraga {
   protected readonly naziv = new FormControl('', { nonNullable: true });
   protected readonly rezultat = signal<Strana<ReceptKarticaOdgovor> | null>(null);
   protected readonly trazeniNaziv = signal('');
+  //Filteri iz adrese (S2-02); komponenta sa filterima ih prikazuje i javlja promene.
+  //Porede se po sadrzaju: kad se promeni samo naziv ili strana, signal ostaje isti i forma sa filterima se ne dira
+  protected readonly filteri = signal<Filteri>(PRAZNI_FILTERI, { equal: istiFilteri });
+  protected readonly imaFiltera = computed(() => brojAktivnihFiltera(this.filteri()) > 0);
   protected readonly ucitavanje = signal(true);
   protected readonly greska = signal(false);
 
@@ -55,6 +110,15 @@ export class Pretraga {
             this.naziv.setValue(uslovi.naziv, { emitEvent: false });
           }
           this.trazeniNaziv.set(uslovi.naziv);
+          this.filteri.set({
+            tipJela: uslovi.tipJela,
+            tipObroka: uslovi.tipObroka,
+            tipIshrane: uslovi.tipIshrane,
+            tipPripreme: uslovi.tipPripreme,
+            vremeOd: uslovi.vremeOd,
+            vremeDo: uslovi.vremeDo,
+            jedinica: uslovi.jedinica,
+          });
           this.ucitavanje.set(true);
           this.greska.set(false);
         }),
@@ -69,15 +133,25 @@ export class Pretraga {
         takeUntilDestroyed(),
       )
       .subscribe((rezultat) => {
+        //Strana iza poslednje (stari link ili rucno izmenjena adresa, npr. ?strana=9) prebacuje se na poslednju
+        if (rezultat && rezultat.sadrzaj.length === 0 && rezultat.ukupno > 0) {
+          this.promeniAdresu(
+            { strana: rezultat.ukupnoStrana > 1 ? rezultat.ukupnoStrana : null },
+            true,
+          );
+          return;
+        }
         this.rezultat.set(rezultat);
         this.ucitavanje.set(false);
       });
 
-    //Pretraga krece kad korisnik zastane sa kucanjem (300 ms), a ne posle svakog slova
+    //Pretraga krece kad korisnik zastane sa kucanjem (300 ms), a ne posle svakog slova.
+    //Tekst se cita posle pauze: ako je u medjuvremenu kliknuto "Poništi pretragu i filtere", polje je vec
+    //prazno, pa se ne vraca stari tekst
     this.naziv.valueChanges
       .pipe(
-        map((tekst) => tekst.trim()),
         debounceTime(300),
+        map(() => this.naziv.value.trim()),
         //Poredi se sa pretragom iz adrese, a ne sa prethodno ukucanim tekstom: posle klika na "Pretraga"
         //u meniju adresa je prazna, pa ponovo ukucano "pica" mora opet da pokrene pretragu
         filter((tekst) => tekst !== this.trazeniNaziv()),
@@ -102,6 +176,29 @@ export class Pretraga {
     this.naziv.setValue('');
   }
 
+  //Novi filteri idu u adresu; prazne liste i vreme se brisu iz adrese, a pretraga krece od prve strane
+  protected promeniFiltere(filteri: Filteri): void {
+    const imaVreme = filteri.vremeOd !== null || filteri.vremeDo !== null;
+    this.promeniAdresu(
+      {
+        tipJela: filteri.tipJela.length ? filteri.tipJela : null,
+        tipObroka: filteri.tipObroka.length ? filteri.tipObroka : null,
+        tipIshrane: filteri.tipIshrane.length ? filteri.tipIshrane : null,
+        tipPripreme: filteri.tipPripreme.length ? filteri.tipPripreme : null,
+        vremeOd: filteri.vremeOd,
+        vremeDo: filteri.vremeDo,
+        jedinica: imaVreme && filteri.jedinica === 'h' ? 'h' : null,
+        strana: null,
+      },
+      true,
+    );
+  }
+
+  protected ponistiSve(): void {
+    this.naziv.setValue('', { emitEvent: false });
+    this.router.navigate([], { relativeTo: this.route, replaceUrl: true });
+  }
+
   protected promeniStranu(dogadjaj: PageEvent): void {
     this.promeniAdresu({
       strana: dogadjaj.pageIndex > 0 ? dogadjaj.pageIndex + 1 : null,
@@ -111,7 +208,10 @@ export class Pretraga {
   }
 
   //null brise parametar iz adrese; kucanje ne pravi novi korak u istoriji, a promena strane pravi
-  private promeniAdresu(parametri: Record<string, string | number | null>, zameni = false): void {
+  private promeniAdresu(
+    parametri: Record<string, string | number | (string | number)[] | null>,
+    zameni = false,
+  ): void {
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: parametri,

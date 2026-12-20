@@ -18,6 +18,8 @@
     }
   </mat-form-field>
 
+  <app-filteri-pretrage [filteri]="filteri()" (promena)="promeniFiltere($event)" />
+
   @if (greska()) {
     <div class="stanje" role="alert">
       <mat-icon fontSet="material-symbols-outlined">error</mat-icon>
@@ -27,7 +29,12 @@
     @if (r.ukupno === 0) {
       <div class="stanje">
         <mat-icon fontSet="material-symbols-outlined">search_off</mat-icon>
-        @if (trazeniNaziv()) {
+        @if (imaFiltera()) {
+          <p>Nema recepata koji odgovaraju izabranim filterima.</p>
+          <button mat-stroked-button type="button" (click)="ponistiSve()">
+            Poništi pretragu i filtere
+          </button>
+        } @else if (trazeniNaziv()) {
           <p>Nema recepata čiji naziv sadrži „{{ trazeniNaziv() }}“.</p>
           <button mat-stroked-button type="button" (click)="obrisiNaziv()">
             Prikaži sve recepte
