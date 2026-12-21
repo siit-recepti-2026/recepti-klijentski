@@ -35,6 +35,15 @@
         }
       </mat-select>
     </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Bez alergena</mat-label>
+      <mat-select formControlName="bezAlergena" multiple>
+        @for (alergen of alergeni() ?? []; track alergen.id) {
+          <mat-option [value]="alergen.id">{{ alergen.naziv }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
   </div>
 
   <div class="vreme">
