@@ -5,6 +5,24 @@
     <mat-button-toggle value="REGION_AUTORA">Region autora</mat-button-toggle>
     <mat-button-toggle value="POREKLO">Poreklo recepta</mat-button-toggle>
   </mat-button-toggle-group>
+  <div class="pretraga-lokacije">
+    <mat-form-field appearance="outline">
+      <mat-label>Pretraži državu ili region</mat-label>
+      <input matInput [value]="upit()" (input)="upit.set($any($event.target).value)"
+        [matAutocomplete]="lokacije">
+      <mat-autocomplete #lokacije="matAutocomplete" [displayWith]="nazivLokacije"
+        autoActiveFirstOption (optionSelected)="izaberiLokaciju($event.option.value)">
+        @for (lokacija of predlozi(); track lokacija.naziv) {
+          <mat-option [value]="lokacija">{{ lokacija.naziv }}</mat-option>
+        } @empty {
+          <mat-option disabled>Nema pronađenih lokacija.</mat-option>
+        }
+      </mat-autocomplete>
+    </mat-form-field>
+    @if (upit() || izabranaLokacija()) {
+      <button mat-stroked-button type="button" (click)="ocistiPretragu()">Prikaži sve</button>
+    }
+  </div>
   <div class="raspored">
     <div class="podloga">
       <div #mapa class="mapa" role="region" aria-label="Interaktivna mapa recepata"></div>
@@ -19,6 +37,9 @@
     </div>
     <section class="rezultati" aria-labelledby="naslov-rezultata" [attr.aria-busy]="ucitavanje()">
       <h2 id="naslov-rezultata">Recepti na mapi</h2>
+      @if (izabranaLokacija(); as lokacija) {
+        <p>{{ lokacija.naziv }}</p>
+      }
       @if (ucitavanje()) {
         <p role="status">Učitavanje recepata…</p>
       } @else if (greska()) {
@@ -26,7 +47,8 @@
         <button mat-stroked-button type="button" (click)="ucitajRecepte()">Pokušaj ponovo</button>
       } @else if (recepti().length === 0) {
         <p role="status">
-          {{ prema() === 'POREKLO' ? 'Nema recepata sa navedenim poreklom.' : 'Nema recepata za prikaz na mapi.' }}
+          {{ izabranaLokacija() ? 'Nema recepata za izabranu lokaciju.' :
+            prema() === 'POREKLO' ? 'Nema recepata sa navedenim poreklom.' : 'Nema recepata za prikaz na mapi.' }}
         </p>
       } @else {
         <ul>

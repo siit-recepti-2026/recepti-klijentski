@@ -8,6 +8,18 @@ h1 {
   font: var(--mat-sys-headline-medium);
 }
 
+.pretraga-lokacije {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+
+  mat-form-field {
+    width: min(100%, 24rem);
+  }
+}
+
 .raspored {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(13rem, 18rem);

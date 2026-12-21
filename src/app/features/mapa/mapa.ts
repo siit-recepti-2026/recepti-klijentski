@@ -1,13 +1,25 @@
 import { DOCUMENT, LocationStrategy } from '@angular/common';
-import { AfterViewInit, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { AfterViewInit, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { CircleMarker, FeatureGroup, Map as LeafletMap, circleMarker, featureGroup, map, tileLayer } from 'leaflet';
+import { CircleMarker, FeatureGroup, LatLngTuple, Map as LeafletMap, circleMarker, featureGroup, map, tileLayer } from 'leaflet';
 import { Subscription } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { GRUPE_REGIONA } from '../../core/data/regioni';
 import { LokacijaOdgovor } from '../../core/models/profil.models';
 import { ADRESA_SERVERA } from '../../core/services/slika.service';
 import { MapaService, NacinPrikazaMape, ReceptNaMapi } from './mapa.service';
+
+interface LokacijaPretrage {
+  drzava: string;
+  region: string | null;
+  naziv: string;
+  tacke: LatLngTuple[];
+}
+
+function normalizuj(naziv: string): string {
+  return naziv.trim().toLocaleLowerCase('sr-Latn').normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'dj');
+}
 
 @Component({
   selector: 'app-mapa',
@@ -28,7 +40,38 @@ export class Mapa implements AfterViewInit {
   private zahtev?: Subscription;
 
   readonly prema = signal<NacinPrikazaMape>('REGION_AUTORA');
+  private readonly sviRecepti = signal<ReceptNaMapi[]>([]);
   readonly recepti = signal<ReceptNaMapi[]>([]);
+  readonly upit = signal('');
+  readonly izabranaLokacija = signal<LokacijaPretrage | null>(null);
+  readonly predlozi = computed(() => {
+    const upit = normalizuj(this.upit());
+    return this.lokacije().filter(lokacija => normalizuj(lokacija.naziv).includes(upit));
+  });
+  private readonly lokacije = computed(() => {
+    const lokacije = new Map<string, LokacijaPretrage>();
+    const izvori = [
+      ...GRUPE_REGIONA.flatMap(grupa => grupa.regioni.map(region => region.lokacija)),
+      ...this.sviRecepti(),
+    ];
+    const dodaj = (drzava: string, region: string | null, tacka: LatLngTuple) => {
+      const kljuc = JSON.stringify([normalizuj(drzava), normalizuj(region ?? '')]);
+      let lokacija = lokacije.get(kljuc);
+      if (!lokacija) {
+        lokacija = { drzava, region, naziv: region ? region + ', ' + drzava : drzava, tacke: [] };
+        lokacije.set(kljuc, lokacija);
+      }
+      lokacija.tacke.push(tacka);
+    };
+    for (const izvor of izvori) {
+      const tacka: LatLngTuple = [izvor.geografskaSirina, izvor.geografskaDuzina];
+      dodaj(izvor.drzava, null, tacka);
+      if (izvor.region) {
+        dodaj(izvor.drzava, izvor.region, tacka);
+      }
+    }
+    return [...lokacije.values()].sort((a, b) => a.naziv.localeCompare(b.naziv, 'sr-Latn'));
+  });
   readonly ucitavanje = signal(true);
   readonly greska = signal(false);
   readonly greskaPodloge = signal(false);
@@ -51,13 +94,14 @@ export class Mapa implements AfterViewInit {
     this.zahtev?.unsubscribe();
     this.ucitavanje.set(true);
     this.greska.set(false);
+    this.sviRecepti.set([]);
     this.recepti.set([]);
     this.oznakeRecepata.clear();
     this.oznake.clearLayers();
     this.zahtev = this.mapaService.recepti(this.prema()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (recepti) => {
-        this.oznaciRecepte(recepti);
-        this.recepti.set(recepti);
+        this.sviRecepti.set(recepti);
+        this.osveziPrikaz();
         this.ucitavanje.set(false);
       },
       error: () => {
@@ -71,6 +115,37 @@ export class Mapa implements AfterViewInit {
     if (this.prema() !== prema) {
       this.prema.set(prema);
       this.ucitajRecepte();
+    }
+  }
+
+  nazivLokacije(lokacija: LokacijaPretrage | string | null): string {
+    return typeof lokacija === 'string' ? lokacija : lokacija?.naziv ?? '';
+  }
+
+  izaberiLokaciju(lokacija: LokacijaPretrage): void {
+    this.izabranaLokacija.set(lokacija);
+    this.upit.set(lokacija.naziv);
+    this.osveziPrikaz();
+  }
+
+  ocistiPretragu(): void {
+    this.izabranaLokacija.set(null);
+    this.upit.set('');
+    this.osveziPrikaz();
+  }
+
+  private osveziPrikaz(): void {
+    const lokacija = this.izabranaLokacija();
+    const recepti = lokacija
+      ? this.sviRecepti().filter(recept => normalizuj(recept.drzava) === normalizuj(lokacija.drzava)
+          && (!lokacija.region || normalizuj(recept.region ?? '') === normalizuj(lokacija.region)))
+      : this.sviRecepti();
+    this.recepti.set(recepti);
+    this.oznakeRecepata.clear();
+    this.oznake.clearLayers();
+    this.oznaciRecepte(recepti);
+    if (lokacija && recepti.length === 0) {
+      this.mapa.fitBounds(lokacija.tacke, { maxZoom: lokacija.region ? 9 : 6, padding: [36, 36] });
     }
   }
 
