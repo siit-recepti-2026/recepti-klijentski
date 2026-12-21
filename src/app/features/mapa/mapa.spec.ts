@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { Mapa } from './mapa';
 import { MapaService } from './mapa.service';
@@ -12,7 +13,7 @@ describe('Mapa', () => {
     await TestBed.configureTestingModule({
       declarations: [Mapa],
       imports: [MatButtonToggleModule],
-      providers: [{ provide: MapaService, useValue: { recepti: () => of([]) } }],
+      providers: [provideRouter([]), { provide: MapaService, useValue: { recepti: () => of([]) } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Mapa);
