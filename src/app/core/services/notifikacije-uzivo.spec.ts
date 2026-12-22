@@ -1,5 +1,3 @@
-import { HttpEventType, provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -9,38 +7,48 @@ import { AuthService } from './auth.service';
 import { NotifikacijeUzivo } from './notifikacije-uzivo';
 
 describe('NotifikacijeUzivo', () => {
-  it('prikazuje celu poruku samo jednom i zatvara vezu pri odjavi', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('prima autentifikovane WebSocket poruke i zatvara vezu pri odjavi', () => {
     const korisnickoIme = signal<string | null>('marko');
+    const token = signal<string | null>('test-jwt');
     const dismiss = vi.fn();
     const open = vi.fn().mockReturnValue({ dismiss });
+    const tok = { onmessage: null as ((event: MessageEvent) => void) | null, onclose: null, close: vi.fn() };
+    const WebSocketKlijent = vi.fn(function () { return tok; });
+    vi.stubGlobal('WebSocket', WebSocketKlijent);
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        { provide: AuthService, useValue: { korisnickoIme } },
+        { provide: AuthService, useValue: { korisnickoIme, token } },
         { provide: MatSnackBar, useValue: { open } },
       ],
     });
-    const http = TestBed.inject(HttpTestingController);
     const promena = vi.fn();
     const pretplata = TestBed.inject(NotifikacijeUzivo).promene$.subscribe(promena);
     TestBed.tick();
 
-    const tok = http.expectOne(`${environment.apiUrl}/notifikacije/tok`);
-    const spremno = 'event:spremno\ndata:ok\n\n';
-    const poruka = 'event:notifikacija\ndata:{"naslov":"Stigla je odluka"}\n\n';
-    tok.event({ type: HttpEventType.DownloadProgress, loaded: 1, partialText: spremno + poruka.slice(0, -1) });
+    expect(WebSocketKlijent).toHaveBeenCalledExactlyOnceWith(
+      `${environment.apiUrl.replace(/^http/, 'ws')}/notifikacije/tok`,
+      ['recepti-notifikacije', 'bearer.test-jwt'],
+    );
+    tok.onmessage?.(new MessageEvent('message', { data: '{"dogadjaj":"spremno"}' }));
+    tok.onmessage?.(new MessageEvent('message', { data: '{neispravno' }));
     expect(open).not.toHaveBeenCalled();
-    tok.event({ type: HttpEventType.DownloadProgress, loaded: 2, partialText: spremno + poruka });
-    tok.event({ type: HttpEventType.DownloadProgress, loaded: 3, partialText: spremno + poruka });
+    tok.onmessage?.(new MessageEvent('message', {
+      data: '{"dogadjaj":"notifikacija","notifikacija":{"naslov":"Stigla je odluka"}}',
+    }));
     expect(promena).toHaveBeenCalledTimes(2);
     expect(open).toHaveBeenCalledExactlyOnceWith('Stigla je odluka', 'Zatvori', { duration: 5500 });
 
     korisnickoIme.set(null);
+    token.set(null);
     TestBed.tick();
-    expect(tok.cancelled).toBe(true);
+    expect(tok.close).toHaveBeenCalledOnce();
     expect(dismiss).toHaveBeenCalledOnce();
     pretplata.unsubscribe();
-    http.verify();
   });
 });
