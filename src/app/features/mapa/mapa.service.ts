@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
+import { LokacijaOdgovor } from '../../core/models/profil.models';
 
 export interface ReceptNaMapi {
   id: number;
@@ -10,6 +11,12 @@ export interface ReceptNaMapi {
   grad: string | null;
   geografskaSirina: number;
   geografskaDuzina: number;
+  autor: string;
+  tipJela: string;
+  glavnaFotografija: string | null;
+  poreklo: LokacijaOdgovor | null;
+  prosecnaOcena: number;
+  brojOcena: number;
 }
 
 export type NacinPrikazaMape = 'REGION_AUTORA' | 'POREKLO';
