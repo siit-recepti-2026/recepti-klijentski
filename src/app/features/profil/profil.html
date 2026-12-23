@@ -72,6 +72,13 @@
               </section>
             </mat-card-content>
           </mat-card>
+
+          <app-recepti-profila
+            class="recepti"
+            [korisnickoIme]="p.korisnickoIme"
+            [mojProfil]="mojProfil()"
+            (ukupno)="azurirajBroj($event)"
+          />
         }
       }
     }

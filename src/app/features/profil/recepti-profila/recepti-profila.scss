@@ -1,0 +1,60 @@
+:host {
+  display: block;
+  //Naslov liste ne sme da ostane ispod zaglavlja kad se promeni strana
+  scroll-margin-top: 96px;
+}
+
+h2 {
+  margin: 0 0 16px;
+  font: var(--mat-sys-headline-small);
+}
+
+//Ista mreza kartica kao na pocetnoj strani i u pretrazi
+.mreza {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+  transition: opacity 0.15s;
+
+  &.osvezava {
+    opacity: 0.5;
+  }
+}
+
+.recept {
+  display: flex;
+  flex-direction: column;
+}
+
+.kartica {
+  flex: 1;
+}
+
+.akcije {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  padding-top: 4px;
+}
+
+.obrisi {
+  --mat-button-text-label-text-color: var(--mat-sys-error);
+}
+
+.stanje {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+
+  p {
+    margin: 0;
+  }
+}
+
+.spiner {
+  margin: 32px auto;
+}
