@@ -17,7 +17,12 @@ const routes: Routes = [
         : router.createUrlTree(['/auth/prijava'], { queryParams: { povratak: '/profil' } });
     },
   },
-  { path: ':korisnickoIme', component: Profil },
+  {
+    path: ':korisnickoIme',
+    component: Profil,
+    //Ruter ponovo postavlja naslov i kad se promeni samo strana liste recepata (?strana=2)
+    title: (ruta) => `${ruta.paramMap.get('korisnickoIme')} | Recepti`,
+  },
 ];
 
 @NgModule({

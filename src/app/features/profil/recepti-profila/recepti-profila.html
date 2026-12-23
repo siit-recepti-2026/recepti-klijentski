@@ -1,0 +1,65 @@
+<h2>Recepti</h2>
+
+@if (greska()) {
+  <div class="stanje" role="alert">
+    <p>Recepti trenutno ne mogu da se učitaju.</p>
+    <button mat-stroked-button type="button" (click)="pokusajPonovo()">Pokušaj ponovo</button>
+  </div>
+} @else if (recepti(); as r) {
+  @if (r.ukupno === 0) {
+    <div class="stanje">
+      @if (mojProfil()) {
+        <p>Još niste objavili nijedan recept.</p>
+        <a mat-stroked-button routerLink="/recepti/novi">
+          <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+          Dodaj prvi recept
+        </a>
+      } @else {
+        <p>Korisnik još nije objavio nijedan recept.</p>
+      }
+    </div>
+  } @else {
+    <div class="mreza" [class.osvezava]="ucitavanje()">
+      @for (recept of r.sadrzaj; track recept.id) {
+        <article class="recept">
+          <app-kartica-recepta class="kartica" [recept]="recept" />
+          @if (mojProfil()) {
+            <div class="akcije">
+              <a
+                mat-button
+                [routerLink]="['/recepti', recept.id, 'izmena']"
+                [attr.aria-label]="'Izmeni recept ' + recept.naziv"
+              >
+                <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                Izmeni
+              </a>
+              <button
+                mat-button
+                type="button"
+                class="obrisi"
+                [disabled]="brisanje()"
+                [attr.aria-label]="'Obriši recept ' + recept.naziv"
+                (click)="obrisi(recept)"
+              >
+                <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+                Obriši
+              </button>
+            </div>
+          }
+        </article>
+      }
+    </div>
+    @if (r.ukupnoStrana > 1) {
+      <mat-paginator
+        aria-label="Strane recepata"
+        hidePageSize
+        [length]="r.ukupno"
+        [pageIndex]="r.strana"
+        [pageSize]="r.velicina"
+        (page)="promeniStranu($event)"
+      />
+    }
+  }
+} @else {
+  <mat-spinner class="spiner" diameter="40" />
+}
