@@ -6,6 +6,7 @@ import {
   KreiranjeReceptaZahtev,
   ReceptDetaljiOdgovor,
   ReceptKarticaOdgovor,
+  ReceptZaIzmenuOdgovor,
   TipoviReceptaOdgovor,
 } from '../models/recept.models';
 
@@ -38,6 +39,15 @@ export class ReceptService {
   //Novi recept prijavljenog korisnika; odgovor su detalji sacuvanog recepta
   kreiraj(zahtev: KreiranjeReceptaZahtev): Observable<ReceptDetaljiOdgovor> {
     return this.http.post<ReceptDetaljiOdgovor>(this.url, zahtev);
+  }
+
+  //Podaci za formu za izmenu; server ih daje samo autoru (S1-16)
+  zaIzmenu(id: number): Observable<ReceptZaIzmenuOdgovor> {
+    return this.http.get<ReceptZaIzmenuOdgovor>(`${this.url}/${id}/izmena`);
+  }
+
+  izmeni(id: number, zahtev: KreiranjeReceptaZahtev): Observable<ReceptDetaljiOdgovor> {
+    return this.http.put<ReceptDetaljiOdgovor>(`${this.url}/${id}`, zahtev);
   }
 
   //Logicko brisanje recepta; dozvoljeno samo autoru, odgovor nema telo (S1-17)

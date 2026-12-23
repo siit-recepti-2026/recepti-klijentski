@@ -68,7 +68,7 @@ export class DetaljiRecepta {
   protected readonly glavnaNijeUcitana = signal(false);
   protected readonly brisanjeUToku = signal(false);
 
-  //Brisanje recepta je dostupno samo autoru (S1-17); server to proverava i sam
+  //Izmena i brisanje recepta su dostupni samo autoru (S1-16, S1-17); server to proverava i sam
   protected readonly mojRecept = computed(() => {
     const r = this.recept();
     return r !== null && this.authService.korisnickoIme() === r.autor;

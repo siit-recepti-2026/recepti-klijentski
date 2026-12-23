@@ -1,16 +1,27 @@
 <section class="okvir">
   <div class="sadrzaj">
-    <h1 class="naslov">Novi recept</h1>
+    <div class="zaglavlje">
+      <h1 class="naslov">{{ izmena ? 'Izmena recepta' : 'Novi recept' }}</h1>
+      @if (izmena && !nePostoji()) {
+        <a mat-button [routerLink]="['/recepti', idRecepta]">Odustani</a>
+      }
+    </div>
 
     @if (ucitavanje()) {
       <mat-spinner class="spiner" diameter="48" />
+    } @else if (nePostoji()) {
+      <div class="poruka-greske" role="alert">
+        <p>Recept ne postoji ili nije tvoj, pa ne može da se izmeni.</p>
+        <a mat-stroked-button routerLink="/pocetna">Na početnu</a>
+      </div>
     } @else if (greskaUcitavanja()) {
       <div class="poruka-greske" role="alert">
-        <p>Tipovi i namirnice trenutno ne mogu da se učitaju.</p>
+        <p>Podaci za formu trenutno ne mogu da se učitaju.</p>
         <button mat-stroked-button type="button" (click)="ucitaj()">Pokušaj ponovo</button>
       </div>
     } @else {
-      <mat-stepper linear labelPosition="bottom" #stepper>
+      <!-- Pri izmeni su svi koraci vec popunjeni, pa moze odmah da se otvori bilo koji -->
+      <mat-stepper [linear]="!izmena" labelPosition="bottom" #stepper>
         <!-- 1. Osnovni podaci -->
         <mat-step [stepControl]="osnovni" label="Osnovni podaci">
           <form class="forma" [formGroup]="osnovni" novalidate>
@@ -306,7 +317,7 @@
                   <mat-label>Poreklo recepta (nije obavezno)</mat-label>
                   <mat-select formControlName="poreklo">
                     <mat-option [value]="null">Bez porekla</mat-option>
-                    @for (grupa of grupeRegiona; track grupa.drzava) {
+                    @for (grupa of grupeRegiona(); track grupa.drzava) {
                       <mat-optgroup [label]="grupa.drzava">
                         @for (region of grupa.regioni; track region.id) {
                           <mat-option [value]="region">{{ region.naziv }}</mat-option>
@@ -352,7 +363,7 @@
                   @if (cuvanje()) {
                     <mat-spinner diameter="20" />
                   } @else {
-                    Objavi recept
+                    {{ izmena ? 'Sačuvaj izmene' : 'Objavi recept' }}
                   }
                 </button>
               </div>
