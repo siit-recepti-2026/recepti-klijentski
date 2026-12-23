@@ -10,9 +10,11 @@ import {
   Validators,
 } from '@angular/forms';
 import { ErrorStateMatcher } from '@angular/material/core';
-import { Router } from '@angular/router';
-import { forkJoin } from 'rxjs';
-import { GRUPE_REGIONA, Region } from '../../../core/data/regioni';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Observable, filter, forkJoin, of, switchMap, tap } from 'rxjs';
+import { GRUPE_REGIONA, GrupaRegiona, Region } from '../../../core/data/regioni';
 import {
   MernaJedinica,
   NAZIVI_JEDINICA,
@@ -22,11 +24,16 @@ import { SlikaOdgovor } from '../../../core/models/profil.models';
 import {
   KreiranjeReceptaZahtev,
   NAZIVI_TIPOVA_PRIPREME,
+  ReceptZaIzmenuOdgovor,
   TipOdgovor,
   TipPripreme,
 } from '../../../core/models/recept.models';
 import { NamirnicaService } from '../../../core/services/namirnica.service';
 import { ReceptService } from '../../../core/services/recept.service';
+import {
+  DijalogPotvrde,
+  PodaciDijalogaPotvrde,
+} from '../../../shared/dijalog-potvrde/dijalog-potvrde';
 
 const MAX_OPIS_KORAKA = 4000;
 const MAX_PRICA = 5000;
@@ -100,7 +107,13 @@ function bezPonavljanja(sastojci: AbstractControl): ValidationErrors | null {
   return new Set(ids).size === ids.length ? null : { ponovljenaNamirnica: true };
 }
 
-//Forma za novi recept (/recepti/novi), podeljena u korake:
+//Tip koji recept vec ima ostaje u izboru i ako ga je administrator u medjuvremenu deaktivirao
+function saIzabranim(tipovi: TipOdgovor[], izabrani: TipOdgovor[]): TipOdgovor[] {
+  const nedostaju = izabrani.filter((tip) => !tipovi.some((t) => t.id === tip.id));
+  return [...tipovi, ...nedostaju];
+}
+
+//Forma za novi recept (/recepti/novi) i za izmenu postojeceg (/recepti/5/izmena), podeljena u korake:
 //osnovni podaci -> sastojci -> koraci pripreme -> fotografije i poreklo.
 //Fotografije se otpremaju cim se izaberu, a recept se salje tek na kraju.
 @Component({
@@ -114,7 +127,14 @@ export class NoviRecept {
   private readonly receptService = inject(ReceptService);
   private readonly namirnicaService = inject(NamirnicaService);
   private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
   private readonly destroyRef = inject(DestroyRef);
+
+  //Id postoji samo na adresi za izmenu
+  private readonly parametarId = inject(ActivatedRoute).snapshot.paramMap.get('id');
+  protected readonly izmena = this.parametarId !== null;
+  protected readonly idRecepta = Number(this.parametarId);
 
   protected readonly maxOpisKoraka = MAX_OPIS_KORAKA;
   protected readonly maxPrica = MAX_PRICA;
@@ -123,10 +143,11 @@ export class NoviRecept {
   protected readonly naziviJedinica = NAZIVI_JEDINICA;
   protected readonly tipoviPripreme = Object.keys(NAZIVI_TIPOVA_PRIPREME) as TipPripreme[];
   protected readonly naziviTipovaPripreme = NAZIVI_TIPOVA_PRIPREME;
-  protected readonly grupeRegiona = GRUPE_REGIONA;
+  protected readonly grupeRegiona = signal<GrupaRegiona[]>(GRUPE_REGIONA);
 
   protected readonly ucitavanje = signal(true);
   protected readonly greskaUcitavanja = signal(false);
+  protected readonly nePostoji = signal(false);
   protected readonly tipoviJela = signal<TipOdgovor[]>([]);
   protected readonly tipoviObroka = signal<TipOdgovor[]>([]);
   protected readonly tipoviIshrane = signal<TipOdgovor[]>([]);
@@ -174,23 +195,101 @@ export class NoviRecept {
   }
 
   protected ucitaj(): void {
+    if (this.izmena && !(Number.isInteger(this.idRecepta) && this.idRecepta > 0)) {
+      this.ucitavanje.set(false);
+      this.nePostoji.set(true);
+      return;
+    }
     this.ucitavanje.set(true);
     this.greskaUcitavanja.set(false);
-    forkJoin({ tipovi: this.receptService.tipovi(), namirnice: this.namirnicaService.aktivne() })
+    forkJoin({
+      tipovi: this.receptService.tipovi(),
+      namirnice: this.namirnicaService.aktivne(),
+      recept: this.izmena ? this.receptService.zaIzmenu(this.idRecepta) : of(null),
+    })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ tipovi, namirnice }) => {
+        next: ({ tipovi, namirnice, recept }) => {
           this.tipoviJela.set(tipovi.tipoviJela);
           this.tipoviObroka.set(tipovi.tipoviObroka);
           this.tipoviIshrane.set(tipovi.tipoviIshrane);
           this.namirnice.set(namirnice);
+          if (recept) {
+            this.popuni(recept);
+          }
           this.ucitavanje.set(false);
         },
-        error: () => {
+        error: (greska: HttpErrorResponse) => {
           this.ucitavanje.set(false);
-          this.greskaUcitavanja.set(true);
+          if (this.izmena && greska.status === 404) {
+            this.nePostoji.set(true);
+          } else {
+            this.greskaUcitavanja.set(true);
+          }
         },
       });
+  }
+
+  private popuni(recept: ReceptZaIzmenuOdgovor): void {
+    this.tipoviJela.update((tipovi) => saIzabranim(tipovi, [recept.tipJela]));
+    this.tipoviObroka.update((tipovi) => saIzabranim(tipovi, recept.tipoviObroka));
+    this.tipoviIshrane.update((tipovi) => saIzabranim(tipovi, recept.tipoviIshrane));
+
+    this.osnovni.setValue({
+      naziv: recept.naziv,
+      tipJelaId: recept.tipJela.id,
+      tipoviObrokaIds: recept.tipoviObroka.map((tip) => tip.id),
+      tipoviIshraneIds: recept.tipoviIshrane.map((tip) => tip.id),
+      brojPorcija: recept.brojPorcija,
+      ukupnoVremePripremeMin: recept.ukupnoVremePripremeMin,
+    });
+
+    this.sastojci.clear();
+    for (const sastojak of recept.sastojci) {
+      const red = this.noviSastojak();
+      red.setValue(sastojak);
+      this.sastojci.push(red);
+    }
+
+    //Recept iz pocetnih podataka moze biti bez koraka; tada ostaje jedan prazan za popunjavanje
+    if (recept.koraci.length > 0) {
+      this.koraci.clear();
+    }
+    for (const { naslov, opis, tipPripreme, trajanjeMin, fotografije } of recept.koraci) {
+      const korak = this.noviKorak();
+      korak.setValue({ naslov: naslov ?? '', opis, tipPripreme, trajanjeMin, fotografije });
+      this.koraci.push(korak);
+    }
+
+    this.mediji.setValue({
+      glavnaFotografija: recept.glavnaFotografija ? [recept.glavnaFotografija] : [],
+      dodatneFotografije: recept.dodatneFotografije,
+      videoUrl: recept.videoUrl ?? '',
+      prica: recept.prica ?? '',
+      poreklo: this.regionPorekla(recept.poreklo),
+      grad: recept.poreklo?.grad ?? '',
+    });
+  }
+
+  //Poreklo koje nije u nasoj listi regiona dodaje se u izbor, da se izmenom ne bi izgubilo
+  private regionPorekla(poreklo: ReceptZaIzmenuOdgovor['poreklo']): Region | null {
+    if (!poreklo) {
+      return null;
+    }
+    const { drzava, region, geografskaSirina, geografskaDuzina } = poreklo;
+    const poznat = GRUPE_REGIONA.flatMap((grupa) => grupa.regioni).find(
+      ({ lokacija }) => lokacija.drzava === drzava && (lokacija.region ?? null) === region,
+    );
+    if (poznat) {
+      return poznat;
+    }
+    const nov: Region = {
+      id: 'trenutno',
+      naziv: region ? `${region}, ${drzava}` : drzava,
+      lokacija: { drzava, ...(region ? { region } : {}), geografskaSirina, geografskaDuzina },
+    };
+    this.grupeRegiona.set([{ drzava: 'Trenutno poreklo', regioni: [nov] }, ...GRUPE_REGIONA]);
+    return nov;
   }
 
   // ----- Sastojci -----
@@ -284,24 +383,54 @@ export class NoviRecept {
       return;
     }
 
-    this.cuvanje.set(true);
     this.greska.set(null);
     this.greskePolja.set([]);
-    this.receptService
-      .kreiraj(this.zahtev())
-      .pipe(takeUntilDestroyed(this.destroyRef))
+    this.potvrda()
+      .pipe(
+        filter((potvrdjeno) => potvrdjeno === true),
+        tap(() => this.cuvanje.set(true)),
+        switchMap(() =>
+          this.izmena
+            ? this.receptService.izmeni(this.idRecepta, this.zahtev())
+            : this.receptService.kreiraj(this.zahtev()),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
-        next: (recept) => this.router.navigate(['/recepti', recept.id]),
+        next: (recept) => {
+          if (this.izmena) {
+            this.snackBar.open('Izmene su sačuvane.', 'U redu', { duration: 5000 });
+          }
+          this.router.navigate(['/recepti', recept.id]);
+        },
         error: (greska: HttpErrorResponse) => {
           this.cuvanje.set(false);
           if (greska.status === 400) {
             this.greska.set(greska.error?.poruka ?? 'Proveri unete podatke.');
             this.greskePolja.set(Object.values(greska.error?.greske ?? {}) as string[]);
+          } else if (this.izmena && greska.status === 404) {
+            this.greska.set('Recept ne postoji ili je u međuvremenu uklonjen.');
           } else {
             this.greska.set('Recept nije sačuvan. Pokušaj ponovo.');
           }
         },
       });
+  }
+
+  //Potvrdu trazi samo izmena, da se objavljen recept ne bi promenio slucajno
+  private potvrda(): Observable<boolean | undefined> {
+    if (!this.izmena) {
+      return of(true);
+    }
+    return this.dialog
+      .open<DijalogPotvrde, PodaciDijalogaPotvrde, boolean>(DijalogPotvrde, {
+        data: {
+          naslov: 'Izmena recepta',
+          poruka: 'Sačuvati izmene? Recept će odmah biti prikazan sa novim podacima.',
+          tekstPotvrde: 'Sačuvaj',
+        },
+      })
+      .afterClosed();
   }
 
   private zahtev(): KreiranjeReceptaZahtev {

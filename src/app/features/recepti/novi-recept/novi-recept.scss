@@ -9,8 +9,16 @@
   max-width: 880px;
 }
 
+.zaglavlje {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
 .naslov {
-  margin: 0 0 16px;
+  margin: 0;
   font: var(--mat-sys-headline-medium);
 }
 
@@ -169,7 +177,8 @@ textarea[formControlName='prica'] {
     font: var(--mat-sys-body-small);
   }
 
-  button {
+  button,
+  a {
     margin-top: 8px;
   }
 }

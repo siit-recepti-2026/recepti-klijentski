@@ -108,6 +108,14 @@
                     Prijavi recept
                   </button>
                   @if (mojRecept()) {
+                    <a
+                      mat-stroked-button
+                      [routerLink]="['/recepti', r.id, 'izmena']"
+                      [disabled]="brisanjeUToku()"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                      Izmeni recept
+                    </a>
                     <button
                       mat-stroked-button
                       type="button"

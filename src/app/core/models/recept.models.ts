@@ -1,5 +1,5 @@
 //Oblici podataka koje server vraca za recepte (isti kao DTO klase na serveru)
-import { MernaJedinica, VrstaNamirnice } from './namirnica.models';
+import { MernaJedinica, NamirnicaOdgovor, VrstaNamirnice } from './namirnica.models';
 import { LokacijaZahtev } from './auth.models';
 import { LokacijaOdgovor, SlikaOdgovor } from './profil.models';
 
@@ -102,6 +102,29 @@ export interface TipoviReceptaOdgovor {
   tipoviIshrane: TipOdgovor[];
 }
 
+//Podaci recepta za popunjavanje forme za izmenu (S1-16)
+export interface ReceptZaIzmenuOdgovor {
+  id: number;
+  naziv: string;
+  tipJela: TipOdgovor;
+  tipoviObroka: TipOdgovor[];
+  tipoviIshrane: TipOdgovor[];
+  brojPorcija: number;
+  ukupnoVremePripremeMin: number;
+  //null kad je administrator uklonio glavnu fotografiju, pa autor mora da izabere novu
+  glavnaFotografija: SlikaOdgovor | null;
+  dodatneFotografije: SlikaOdgovor[];
+  videoUrl: string | null;
+  prica: string | null;
+  poreklo: (LokacijaOdgovor & { geografskaSirina: number; geografskaDuzina: number }) | null;
+  sastojci: {
+    namirnica: NamirnicaOdgovor;
+    kolicina: number | null;
+    mernaJedinica: MernaJedinica | null;
+  }[];
+  koraci: KorakOdgovor[];
+}
+
 //Sastojak novog recepta; kolicina i jedinica mogu izostati (npr. so po ukusu)
 export interface SastojakZahtev {
   namirnicaId: number;
@@ -118,7 +141,7 @@ export interface KorakZahtev {
   fotografijeIds: number[];
 }
 
-//Novi recept. Autor i alergeni se ne salju: server ih odredjuje sam.
+//Novi recept ili izmena postojeceg. Autor i alergeni se ne salju: server ih odredjuje sam.
 //Fotografije se prvo otpremaju preko POST /api/slike, a ovde idu njihovi id-jevi.
 export interface KreiranjeReceptaZahtev {
   naziv: string;
