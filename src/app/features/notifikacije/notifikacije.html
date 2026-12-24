@@ -23,6 +23,8 @@
                   <a mat-button routerLink="/admin" [queryParams]="{ predlog: id }">Otvori predlog</a>
                 } @else if (notifikacija.tip === 'ODLUKA_O_PREDLOGU') {
                   <a mat-button [routerLink]="['/notifikacije/predlog', id]">Otvori odluku</a>
+                } @else if (notifikacija.tip === 'NOVA_PRIJAVA') {
+                  <a mat-button routerLink="/admin" [queryParams]="{ prijava: id }">Otvori prijavu</a>
                 } @else if (notifikacija.tip === 'ODLUKA_O_PRIJAVI') {
                   <a mat-button routerLink="/prijave">Moje prijave</a>
                 }

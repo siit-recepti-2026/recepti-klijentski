@@ -1,6 +1,6 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, ParamMap } from '@angular/router';
 
 import {
   AdminPregled,
@@ -8,6 +8,12 @@ import {
   StavkaPregleda,
   VrstaListe,
 } from './admin-pregled.service';
+
+//Id predloga ili prijave iz linka u notifikaciji (?predlog=5, ?prijava=5); null ako ga nema ili nije ispravan
+function idIzAdrese(parametri: ParamMap, ime: string): number | null {
+  const id = Number(parametri.get(ime));
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
 
 @Component({
   selector: 'app-admin',
@@ -24,6 +30,7 @@ export class Admin implements OnInit {
   protected readonly greska = signal('');
   protected readonly izabraniTab = signal(0);
   protected readonly povezanPredlog = signal<number | null>(null);
+  protected readonly povezanaPrijava = signal<number | null>(null);
   protected readonly tabele: { kljuc: VrstaListe; naslov: string }[] = [
     { kljuc: 'tipoviJela', naslov: 'Tipovi jela' },
     { kljuc: 'tipoviObroka', naslov: 'Tipovi obroka' },
@@ -34,10 +41,13 @@ export class Admin implements OnInit {
 
   ngOnInit(): void {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((parametri) => {
-      const id = Number(parametri.get('predlog'));
-      const povezan = Number.isSafeInteger(id) && id > 0 ? id : null;
-      this.povezanPredlog.set(povezan);
-      if (povezan !== null) this.izabraniTab.set(this.tabele.length);
+      const predlog = idIzAdrese(parametri, 'predlog');
+      const prijava = idIzAdrese(parametri, 'prijava');
+      this.povezanPredlog.set(predlog);
+      this.povezanaPrijava.set(prijava);
+      //Tabovi "Predlozi kategorija" i "Prijave" su odmah iza tabela sa listama
+      if (predlog !== null) this.izabraniTab.set(this.tabele.length);
+      if (prijava !== null) this.izabraniTab.set(this.tabele.length + 1);
     });
     this.ucitaj();
   }
