@@ -1,1 +1,69 @@
-<p>pretraga works!</p>
+<section class="pretraga">
+  <h1>Pretraga recepata</h1>
+
+  <mat-form-field appearance="outline" class="polje" subscriptSizing="dynamic">
+    <mat-label>Naziv recepta</mat-label>
+    <mat-icon matPrefix fontSet="material-symbols-outlined">search</mat-icon>
+    <input matInput type="search" [formControl]="naziv" placeholder="npr. palačinke" />
+    @if (naziv.value) {
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        aria-label="Obriši pretragu"
+        (click)="obrisiNaziv()"
+      >
+        <mat-icon fontSet="material-symbols-outlined">close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+
+  <app-filteri-pretrage [filteri]="filteri()" (promena)="promeniFiltere($event)" />
+
+  @if (greska()) {
+    <div class="stanje" role="alert">
+      <mat-icon fontSet="material-symbols-outlined">error</mat-icon>
+      <p>Pretraga trenutno nije dostupna. Pokušajte ponovo za nekoliko trenutaka.</p>
+    </div>
+  } @else if (rezultat(); as r) {
+    @if (r.ukupno === 0) {
+      <div class="stanje">
+        <mat-icon fontSet="material-symbols-outlined">search_off</mat-icon>
+        @if (imaFiltera()) {
+          <p>Nema recepata koji odgovaraju izabranim filterima.</p>
+          <button mat-stroked-button type="button" (click)="ponistiSve()">
+            Poništi pretragu i filtere
+          </button>
+        } @else if (trazeniNaziv()) {
+          <p>Nema recepata čiji naziv sadrži „{{ trazeniNaziv() }}“.</p>
+          <button mat-stroked-button type="button" (click)="obrisiNaziv()">
+            Prikaži sve recepte
+          </button>
+        } @else {
+          <p>Još nema objavljenih recepata.</p>
+        }
+      </div>
+    } @else {
+      <p class="broj" role="status">{{ opisBroja(r.ukupno) }}</p>
+      <div class="mreza" [class.osvezava]="ucitavanje()">
+        @for (recept of r.sadrzaj; track recept.id) {
+          <app-kartica-recepta [recept]="recept" />
+        }
+      </div>
+      @if (r.ukupnoStrana > 1 || r.velicina !== velicineStrane[0]) {
+        <mat-paginator
+          aria-label="Strane rezultata"
+          [length]="r.ukupno"
+          [pageIndex]="r.strana"
+          [pageSize]="r.velicina"
+          [pageSizeOptions]="velicineStrane"
+          (page)="promeniStranu($event)"
+        />
+      }
+    }
+  } @else if (ucitavanje()) {
+    <div class="stanje">
+      <mat-spinner diameter="40" />
+    </div>
+  }
+</section>

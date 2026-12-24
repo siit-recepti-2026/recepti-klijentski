@@ -1,5 +1,6 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 
 import {
   AdminPregled,
@@ -17,9 +18,12 @@ import {
 export class Admin implements OnInit {
   private readonly service = inject(AdminPregledService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly pregled = signal<AdminPregled | null>(null);
   protected readonly greska = signal('');
+  protected readonly izabraniTab = signal(0);
+  protected readonly povezanPredlog = signal<number | null>(null);
   protected readonly tabele: { kljuc: VrstaListe; naslov: string }[] = [
     { kljuc: 'tipoviJela', naslov: 'Tipovi jela' },
     { kljuc: 'tipoviObroka', naslov: 'Tipovi obroka' },
@@ -29,6 +33,12 @@ export class Admin implements OnInit {
   ];
 
   ngOnInit(): void {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((parametri) => {
+      const id = Number(parametri.get('predlog'));
+      const povezan = Number.isSafeInteger(id) && id > 0 ? id : null;
+      this.povezanPredlog.set(povezan);
+      if (povezan !== null) this.izabraniTab.set(this.tabele.length);
+    });
     this.ucitaj();
   }
 

@@ -76,8 +76,16 @@ export class Profil {
           this.naslov.setTitle(`${profil.korisnickoIme} | Recepti`);
         } else {
           this.stanje.set(status === 404 ? 'ne-postoji' : 'greska');
+          if (status === 404) {
+            this.naslov.setTitle('Korisnik ne postoji | Recepti');
+          }
         }
       });
+  }
+
+  //Lista recepata zna tacan broj i posle brisanja
+  protected azurirajBroj(brojObjavljenihRecepata: number): void {
+    this.profil.update((p) => p && { ...p, brojObjavljenihRecepata });
   }
 
   //Server vraca izmenjen profil, pa nema potrebe za novim ucitavanjem

@@ -1,11 +1,20 @@
+import {
+  Component,
+  DestroyRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute } from '@angular/router';
-import { catchError, map, of, switchMap, tap } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
+import { catchError, filter, map, of, switchMap, tap } from 'rxjs';
 import { NAZIVI_JEDINICA } from '../../../core/models/namirnica.models';
-import { LokacijaOdgovor } from '../../../core/models/profil.models';
+import { LokacijaOdgovor, SlikaOdgovor } from '../../../core/models/profil.models';
 import {
   KorakOdgovor,
   NAZIVI_TIPOVA_PRIPREME,
@@ -14,6 +23,15 @@ import {
 } from '../../../core/models/recept.models';
 import { ReceptService } from '../../../core/services/recept.service';
 import { ADRESA_SERVERA } from '../../../core/services/slika.service';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { AuthService } from '../../../core/services/auth.service';
+import { DijalogPrijave, PodaciDijalogaPrijave } from '../dijalog-prijave/dijalog-prijave';
+import {
+  DijalogPotvrde,
+  PodaciDijalogaPotvrde,
+} from '../../../shared/dijalog-potvrde/dijalog-potvrde';
+import { OcenaOdgovor } from '../../../core/models/ocena.models';
 
 type Stanje = 'ucitavanje' | 'prikaz' | 'ne-postoji' | 'greska';
 
@@ -34,15 +52,36 @@ const DATUM = new Intl.DateTimeFormat('sr-Latn-RS', {
 })
 export class DetaljiRecepta {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
   private readonly receptService = inject(ReceptService);
   private readonly naslov = inject(Title);
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly destroyRef = inject(DestroyRef);
+
+  //Prijava sadrzaja je samo za prijavljene korisnike (S2-11)
+  protected readonly prijavljen = this.authService.prijavljen;
 
   protected readonly stanje = signal<Stanje>('ucitavanje');
   protected readonly recept = signal<ReceptDetaljiOdgovor | null>(null);
   protected readonly glavnaNijeUcitana = signal(false);
+  protected readonly brisanjeUToku = signal(false);
+
+  //Izmena i brisanje recepta su dostupni samo autoru (S1-16, S1-17); server to proverava i sam
+  protected readonly mojRecept = computed(() => {
+    const r = this.recept();
+    return r !== null && this.authService.korisnickoIme() === r.autor;
+  });
+
+  //Fotografija do koje se stranica spusta kad se dolazi sa prijave (/recepti/5?fotografija=12) (S2-13)
+  protected readonly istaknutaFotografija = toSignal(
+    this.route.queryParamMap.pipe(map((parametri) => Number(parametri.get('fotografija')) || null)),
+    { initialValue: null },
+  );
 
   protected readonly glavnaFotografija = computed(() => {
-    const putanja = this.recept()?.glavnaFotografija;
+    const putanja = this.recept()?.glavnaFotografija.url;
     return putanja && !this.glavnaNijeUcitana() ? this.adresa(putanja) : null;
   });
 
@@ -61,6 +100,13 @@ export class DetaljiRecepta {
   });
 
   protected readonly vreme = computed(() => trajanje(this.recept()?.ukupnoVremePripremeMin ?? 0));
+
+  //Posle ocenjivanja se prosek i broj ocena osvezavaju bez ponovnog ucitavanja recepta (S2-08)
+  protected azurirajOcenu(ocena: OcenaOdgovor): void {
+    this.recept.update(
+      (r) => r && { ...r, prosecnaOcena: ocena.prosecnaOcena, brojOcena: ocena.brojOcena },
+    );
+  }
 
   protected readonly porcije = computed(() => {
     const broj = this.recept()?.brojPorcija ?? 0;
@@ -86,6 +132,20 @@ export class DetaljiRecepta {
   });
 
   constructor() {
+    //Kad je recept prikazan, istaknuta fotografija se spusta na sredinu ekrana
+    const injector = inject(Injector);
+    effect(() => {
+      const id = this.istaknutaFotografija();
+      if (id !== null && this.recept()) {
+        afterNextRender(
+          () =>
+            document
+              .getElementById(`fotografija-${id}`)
+              ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+          { injector },
+        );
+      }
+    });
     //switchMap: prelazak sa jednog recepta na drugi otkazuje prethodni zahtev
     this.route.paramMap
       .pipe(
@@ -116,6 +176,70 @@ export class DetaljiRecepta {
           if (status === 404) {
             this.naslov.setTitle('Recept ne postoji | Recepti');
           }
+        }
+      });
+  }
+
+  protected prijaviRecept(recept: ReceptDetaljiOdgovor): void {
+    this.prijavi({ naslov: 'Prijava recepta', opis: recept.naziv, receptId: recept.id });
+  }
+
+  protected prijaviFotografiju(fotografija: SlikaOdgovor): void {
+    this.prijavi({
+      naslov: 'Prijava fotografije',
+      opis: `Fotografija iz recepta „${this.recept()?.naziv}“`,
+      slika: this.adresa(fotografija.url),
+      fotografijaId: fotografija.id,
+    });
+  }
+
+  //Posle potvrde recept se logicki brise, a autor se vraca na svoj profil (S1-17)
+  protected obrisiRecept(recept: ReceptDetaljiOdgovor): void {
+    this.dialog
+      .open<DijalogPotvrde, PodaciDijalogaPotvrde, boolean>(DijalogPotvrde, {
+        data: {
+          naslov: 'Brisanje recepta',
+          poruka: `Obrisati recept „${recept.naziv}“? Recept više neće biti vidljiv u aplikaciji.`,
+          tekstPotvrde: 'Obriši',
+        },
+      })
+      .afterClosed()
+      .pipe(
+        filter((potvrdjeno) => potvrdjeno === true),
+        tap(() => this.brisanjeUToku.set(true)),
+        switchMap(() => this.receptService.obrisi(recept.id)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          this.snackBar.open('Recept je obrisan.', 'U redu', { duration: 5000 });
+          this.router.navigate(['/profil', recept.autor]);
+        },
+        error: (greska: HttpErrorResponse) => {
+          this.brisanjeUToku.set(false);
+          const poruka =
+            greska.status === 404
+              ? 'Recept ne postoji ili je već obrisan.'
+              : 'Brisanje nije uspelo. Pokušajte ponovo.';
+          this.snackBar.open(poruka, 'U redu', { duration: 5000 });
+        },
+      });
+  }
+
+  //Dijalog salje prijavu; posle uspesnog slanja korisnik dobija potvrdu
+  private prijavi(podaci: PodaciDijalogaPrijave): void {
+    this.dialog
+      .open<DijalogPrijave, PodaciDijalogaPrijave, boolean>(DijalogPrijave, {
+        data: podaci,
+        width: '32rem',
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((poslato) => {
+        if (poslato) {
+          this.snackBar.open('Prijava je poslata. Administrator će je pregledati.', 'U redu', {
+            duration: 5000,
+          });
         }
       });
   }

@@ -1,0 +1,205 @@
+.okvir {
+  display: flex;
+  justify-content: center;
+  padding: 32px 16px 48px;
+}
+
+.sadrzaj {
+  width: 100%;
+  max-width: 880px;
+}
+
+.zaglavlje {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.naslov {
+  margin: 0;
+  font: var(--mat-sys-headline-medium);
+}
+
+.spiner {
+  margin: 48px auto;
+}
+
+mat-stepper {
+  background: transparent;
+}
+
+.forma {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+}
+
+.red {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+
+  > mat-form-field {
+    flex: 1 1 200px;
+  }
+}
+
+//Jedinica ("min") ne sme da se zalepi za broj
+[matTextSuffix] {
+  margin-left: 8px;
+}
+
+//Brojevi se samo kucaju: strelice koje pregledac dodaje polju za broj se ne prikazuju.
+//Polje ostaje type="number", pa telefon i dalje otvara tastaturu sa brojevima.
+input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+  }
+}
+
+//Opis koraka i prica rastu sami dok se kuca (cdkTextareaAutosize), pa se ne razvlace rucno.
+//Granice su u CSS-u jer polja nastaju u koraku forme koji se crta tek kad se otvori,
+//pa cdkAutosizeMinRows/MaxRows tada pogresno izmere visinu reda.
+//Red je 24px (1.5rem): opis od 3 do 10 redova, prica od 4 do 10, a preko toga se skroluje.
+textarea[matInput] {
+  min-height: 4.5rem;
+  max-height: 15rem;
+  resize: none;
+}
+
+textarea[formControlName='prica'] {
+  min-height: 6rem;
+}
+
+.napomena {
+  margin: 0 0 8px;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.sastojak {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 12px;
+
+  .namirnica {
+    flex: 3 1 220px;
+  }
+
+  .kolicina {
+    flex: 1 1 100px;
+  }
+
+  .jedinica {
+    flex: 1 1 120px;
+  }
+
+  > button {
+    margin-top: 8px;
+  }
+
+  .greska {
+    flex-basis: 100%;
+    margin: -12px 0 8px;
+  }
+}
+
+.korak {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px 20px;
+  margin-bottom: 8px;
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container-low);
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+
+.zaglavlje-koraka {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-title-medium);
+  }
+
+  .razmak {
+    flex: 1;
+  }
+}
+
+.grupa {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-title-medium);
+  }
+
+  .opciono {
+    font: var(--mat-sys-body-medium);
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.greska {
+  margin: 0;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-error);
+}
+
+.poruka-greske {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+
+  p {
+    margin: 0;
+  }
+
+  .detalj {
+    margin-top: 4px;
+    font: var(--mat-sys-body-small);
+  }
+
+  button,
+  a {
+    margin-top: 8px;
+  }
+}
+
+.akcije {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+
+  button[type='submit'] {
+    min-width: 140px;
+  }
+}
+
+@media (max-width: 600px) {
+  .okvir {
+    padding: 16px 8px 32px;
+  }
+
+  .korak {
+    padding: 12px;
+  }
+}

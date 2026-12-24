@@ -8,16 +8,33 @@
       @if (recept(); as r) {
         <article class="recept">
           <header class="zaglavlje">
-            @if (glavnaFotografija(); as slika) {
-              <img
-                class="glavna"
-                [src]="slika"
-                [alt]="r.naziv"
-                (error)="glavnaNijeUcitana.set(true)"
-              />
-            } @else {
-              <div class="glavna bez-slike">Bez slike</div>
-            }
+            <div
+              class="slika"
+              [attr.id]="'fotografija-' + r.glavnaFotografija.id"
+              [class.istaknuta]="istaknutaFotografija() === r.glavnaFotografija.id"
+            >
+              @if (glavnaFotografija(); as slika) {
+                <img
+                  class="glavna"
+                  [src]="slika"
+                  [alt]="r.naziv"
+                  (error)="glavnaNijeUcitana.set(true)"
+                />
+                @if (prijavljen()) {
+                  <button
+                    mat-icon-button
+                    type="button"
+                    class="prijavi-sliku"
+                    aria-label="Prijavi fotografiju"
+                    (click)="prijaviFotografiju(r.glavnaFotografija)"
+                  >
+                    <mat-icon fontSet="material-symbols-outlined">flag</mat-icon>
+                  </button>
+                }
+              } @else {
+                <div class="glavna bez-slike">Bez slike</div>
+              }
+            </div>
 
             <div class="osnovno">
               <h1 class="naziv">{{ r.naziv }}</h1>
@@ -40,6 +57,11 @@
                   {{ porcije() }}
                 </li>
               </ul>
+              <app-ocena-recepta
+                [receptId]="r.id"
+                [autor]="r.autor"
+                (ocenjeno)="azurirajOcenu($event)"
+              />
 
               <div class="cipovi">
                 @for (tip of tipovi(); track tip) {
@@ -73,6 +95,40 @@
                   Region autora: {{ lokacija(r.regionAutora) }}
                 </li>
               </ul>
+
+              @if (prijavljen()) {
+                <div class="akcije">
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    class="prijavi-recept"
+                    (click)="prijaviRecept(r)"
+                  >
+                    <mat-icon fontSet="material-symbols-outlined">flag</mat-icon>
+                    Prijavi recept
+                  </button>
+                  @if (mojRecept()) {
+                    <a
+                      mat-stroked-button
+                      [routerLink]="['/recepti', r.id, 'izmena']"
+                      [disabled]="brisanjeUToku()"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                      Izmeni recept
+                    </a>
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      class="obrisi-recept"
+                      [disabled]="brisanjeUToku()"
+                      (click)="obrisiRecept(r)"
+                    >
+                      <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+                      Obriši recept
+                    </button>
+                  }
+                </div>
+              }
             </div>
           </header>
 
@@ -122,8 +178,25 @@
                       </div>
                       @if (k.fotografije.length > 0) {
                         <div class="galerija">
-                          @for (f of k.fotografije; track f) {
-                            <img [src]="adresa(f)" [alt]="'Korak ' + k.redniBroj" />
+                          @for (f of k.fotografije; track f.id) {
+                            <div
+                              class="slika"
+                              [attr.id]="'fotografija-' + f.id"
+                              [class.istaknuta]="istaknutaFotografija() === f.id"
+                            >
+                              <img [src]="adresa(f.url)" [alt]="'Korak ' + k.redniBroj" />
+                              @if (prijavljen()) {
+                                <button
+                                  mat-icon-button
+                                  type="button"
+                                  class="prijavi-sliku"
+                                  aria-label="Prijavi fotografiju"
+                                  (click)="prijaviFotografiju(f)"
+                                >
+                                  <mat-icon fontSet="material-symbols-outlined">flag</mat-icon>
+                                </button>
+                              }
+                            </div>
                           }
                         </div>
                       }
@@ -147,8 +220,25 @@
               }
               @if (r.dodatneFotografije.length > 0) {
                 <div class="galerija">
-                  @for (f of r.dodatneFotografije; track f) {
-                    <img [src]="adresa(f)" [alt]="r.naziv" />
+                  @for (f of r.dodatneFotografije; track f.id) {
+                    <div
+                      class="slika"
+                      [attr.id]="'fotografija-' + f.id"
+                      [class.istaknuta]="istaknutaFotografija() === f.id"
+                    >
+                      <img [src]="adresa(f.url)" [alt]="r.naziv" />
+                      @if (prijavljen()) {
+                        <button
+                          mat-icon-button
+                          type="button"
+                          class="prijavi-sliku"
+                          aria-label="Prijavi fotografiju"
+                          (click)="prijaviFotografiju(f)"
+                        >
+                          <mat-icon fontSet="material-symbols-outlined">flag</mat-icon>
+                        </button>
+                      }
+                    </div>
                   }
                 </div>
               }
@@ -161,6 +251,8 @@
               <p>{{ r.prica }}</p>
             </section>
           }
+
+          <app-komentari-recepta class="kutija" [receptId]="r.id" />
         </article>
       }
     }

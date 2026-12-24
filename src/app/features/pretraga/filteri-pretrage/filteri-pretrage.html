@@ -1,0 +1,82 @@
+<form class="filteri" [formGroup]="forma" aria-label="Filteri pretrage">
+  <div class="tipovi">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Tip jela</mat-label>
+      <mat-select formControlName="tipJela" multiple>
+        @for (tip of tipovi()?.tipoviJela ?? []; track tip.id) {
+          <mat-option [value]="tip.id">{{ tip.naziv }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Tip obroka</mat-label>
+      <mat-select formControlName="tipObroka" multiple>
+        @for (tip of tipovi()?.tipoviObroka ?? []; track tip.id) {
+          <mat-option [value]="tip.id">{{ tip.naziv }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Tip ishrane</mat-label>
+      <mat-select formControlName="tipIshrane" multiple>
+        @for (tip of tipovi()?.tipoviIshrane ?? []; track tip.id) {
+          <mat-option [value]="tip.id">{{ tip.naziv }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Tip pripreme</mat-label>
+      <mat-select formControlName="tipPripreme" multiple>
+        @for (tip of tipoviPripreme; track tip[0]) {
+          <mat-option [value]="tip[0]">{{ tip[1] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Bez alergena</mat-label>
+      <mat-select formControlName="bezAlergena" multiple>
+        @for (alergen of alergeni() ?? []; track alergen.id) {
+          <mat-option [value]="alergen.id">{{ alergen.naziv }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="vreme">
+    <span class="oznaka">Vreme pripreme</span>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="polje-vremena">
+      <mat-label>Od</mat-label>
+      <input matInput type="number" min="0" formControlName="vremeOd" />
+    </mat-form-field>
+    <span aria-hidden="true">–</span>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="polje-vremena">
+      <mat-label>Do</mat-label>
+      <input matInput type="number" min="0" formControlName="vremeDo" />
+    </mat-form-field>
+    <mat-button-toggle-group
+      formControlName="jedinica"
+      aria-label="Jedinica za vreme pripreme"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="min">min</mat-button-toggle>
+      <mat-button-toggle value="h">h</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    @if (brojAktivnih(filteri()) > 0) {
+      <button mat-button type="button" class="ponisti" (click)="ponisti()">
+        <mat-icon fontSet="material-symbols-outlined">filter_alt_off</mat-icon>
+        Poništi filtere ({{ brojAktivnih(filteri()) }})
+      </button>
+    }
+  </div>
+
+  @if (forma.hasError('vremeOdDo')) {
+    <p class="greska" role="alert">Minimalno vreme ne može biti veće od maksimalnog.</p>
+  } @else if (forma.controls.vremeOd.invalid || forma.controls.vremeDo.invalid) {
+    <p class="greska" role="alert">Vreme pripreme ne može biti negativno.</p>
+  }
+</form>

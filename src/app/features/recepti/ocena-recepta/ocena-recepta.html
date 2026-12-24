@@ -1,0 +1,50 @@
+@if (!prijavljen()) {
+  <a
+    mat-stroked-button
+    class="poziv"
+    routerLink="/auth/prijava"
+    [queryParams]="{ povratak: '/recepti/' + receptId() }"
+  >
+    <mat-icon fontSet="material-symbols-outlined">star</mat-icon>
+    Prijavi se da oceniš recept
+  </a>
+} @else if (!mojRecept()) {
+  <div class="ocenjivanje">
+    <span class="oznaka">{{ mojaOcena() ? 'Vaša ocena' : 'Oceni recept' }}</span>
+    <div
+      class="zvezdice"
+      role="radiogroup"
+      aria-label="Ocena recepta"
+      (mouseleave)="pregled.set(null)"
+    >
+      @for (v of vrednosti; track v) {
+        <button
+          type="button"
+          class="zvezdica"
+          role="radio"
+          [attr.aria-checked]="mojaOcena() === v"
+          [attr.aria-label]="v + ' od 5'"
+          [disabled]="slanje()"
+          (mouseenter)="pregled.set(v)"
+          (focus)="pregled.set(v)"
+          (blur)="pregled.set(null)"
+          (click)="oceni(v)"
+        >
+          <mat-icon fontSet="material-symbols-outlined" [class.puna]="v <= prikazana()">
+            star
+          </mat-icon>
+        </button>
+      }
+    </div>
+    <span class="status">
+      @if (mojaOcena(); as ocena) {
+        Ocenili ste ovaj recept sa {{ ocena }} od 5. Klikom na zvezdicu menjate ocenu.
+      } @else {
+        Još niste ocenili ovaj recept.
+      }
+    </span>
+    @if (greska()) {
+      <span class="greska" role="alert">Ocena nije sačuvana. Pokušaj ponovo.</span>
+    }
+  </div>
+}

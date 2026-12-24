@@ -1,0 +1,80 @@
+<section class="komentari">
+  <header class="zaglavlje">
+    <h2>Komentari ({{ broj() }})</h2>
+    <mat-button-toggle-group
+      [value]="redosled()"
+      (change)="promeniRedosled($event.value)"
+      aria-label="Redosled komentara"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="najnoviji">Najnoviji</mat-button-toggle>
+      <mat-button-toggle value="najstariji">Najstariji</mat-button-toggle>
+    </mat-button-toggle-group>
+  </header>
+
+  @if (prijavljen()) {
+    <div class="novi">
+      <mat-form-field appearance="outline" class="polje">
+        <mat-label>Napiši komentar</mat-label>
+        <textarea matInput rows="3" [formControl]="tekst" [maxlength]="maksDuzina"></textarea>
+        <mat-error>Tekst komentara je obavezan</mat-error>
+      </mat-form-field>
+      @if (slikeOtvorene()) {
+        <app-izbor-slika
+          class="izbor-slika"
+          [formControl]="slike"
+          [max]="maksSlika"
+          tekst="Prevuci fotografije jela ovde ili"
+        />
+      }
+      @if (greskaSlanja()) {
+        <p class="greska">{{ greskaSlanja() }}</p>
+      }
+      <div class="dugmad">
+        @if (!slikeOtvorene()) {
+          <button mat-button type="button" (click)="slikeOtvorene.set(true)">
+            <mat-icon fontSet="material-symbols-outlined">add_photo_alternate</mat-icon>
+            Dodaj fotografije
+          </button>
+        }
+        <button mat-flat-button type="button" class="objavi" [disabled]="slanje()" (click)="objavi()">
+          Objavi
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="poziv">
+      <mat-icon fontSet="material-symbols-outlined">forum</mat-icon>
+      <span>Prijavi se da bi komentarisao i odgovarao na komentare.</span>
+      <a
+        mat-stroked-button
+        routerLink="/auth/prijava"
+        [queryParams]="{ povratak: '/recepti/' + receptId() }"
+      >
+        Prijavi se
+      </a>
+    </div>
+  }
+
+  @if (ucitavanje()) {
+    <mat-spinner diameter="32" />
+  } @else if (greska()) {
+    <p class="napomena">
+      Komentari trenutno ne mogu da se učitaju.
+      <button mat-button type="button" (click)="ucitaj()">Pokušaj ponovo</button>
+    </p>
+  } @else if (komentari().length === 0) {
+    <p class="napomena">Još nema komentara.</p>
+  } @else {
+    <div class="lista">
+      @for (komentar of komentari(); track komentar.id) {
+        <app-komentar-stavka
+          [komentar]="komentar"
+          [receptId]="receptId()"
+          [istaknutId]="istaknutId()"
+          (promena)="ucitaj()"
+        />
+      }
+    </div>
+  }
+</section>

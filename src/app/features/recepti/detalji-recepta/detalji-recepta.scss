@@ -56,6 +56,45 @@ mat-icon {
   display: block;
 }
 
+//Fotografija sa dugmetom za prijavu u gornjem desnom uglu
+.slika {
+  position: relative;
+}
+
+//Fotografija na koju se doslo sa prijave kratko dobije okvir, pa se vrati u normalu (S2-13)
+.slika.istaknuta {
+  border-radius: 12px;
+  animation: istaknuta 3s ease-out;
+}
+
+@keyframes istaknuta {
+  0%,
+  40% {
+    box-shadow: 0 0 0 4px var(--mat-sys-primary);
+  }
+  100% {
+    box-shadow: 0 0 0 4px transparent;
+  }
+}
+
+.prijavi-sliku {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: color-mix(in srgb, var(--mat-sys-surface) 85%, transparent);
+  color: var(--mat-sys-on-surface);
+}
+
+.akcije {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.obrisi-recept {
+  --mat-button-outlined-label-text-color: var(--mat-sys-error);
+}
+
 .bez-slike {
   display: grid;
   place-items: center;
