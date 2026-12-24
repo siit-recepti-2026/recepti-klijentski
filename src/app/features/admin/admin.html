@@ -33,7 +33,7 @@
       </mat-tab>
       <mat-tab label="Prijave">
         <ng-template matTabContent>
-          <app-admin-prijave />
+          <app-admin-prijave [povezanaPrijava]="povezanaPrijava()" />
         </ng-template>
       </mat-tab>
     </mat-tab-group>

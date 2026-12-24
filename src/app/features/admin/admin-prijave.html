@@ -6,6 +6,9 @@
     <button mat-stroked-button type="button" (click)="ucitaj()">Pokušaj ponovo</button>
   }
 
+  @if (greskaLinka()) {
+    <p role="alert">Prijava iz notifikacije nije pronađena.</p>
+  }
   <div [hidden]="ucitavanje() || greska()">
     <div class="alati">
       <mat-button-toggle-group
@@ -96,7 +99,7 @@
   </div>
 
   @if (otvorena(); as p) {
-    <section class="detalji" aria-labelledby="naslov-prijave">
+    <section #detalji class="detalji" tabindex="-1" aria-labelledby="naslov-prijave">
       <header class="zaglavlje-detalja">
         <h2 id="naslov-prijave">Prijava: {{ vrsta(p) | lowercase }}</h2>
         <span class="status" [attr.data-status]="p.status">{{ status(p) }}</span>

@@ -45,9 +45,19 @@ describe('Admin', () => {
           provide: AdminPregledService,
           useValue: {
             namirniceZaAlergene: () => of([{ id: 41, naziv: 'Pšenično brašno' }]),
-            dodaj: (_vrsta: string, naziv: string, podaci?: { opis: string; namirniceIds: number[] }) =>
+            dodaj: (
+              _vrsta: string,
+              naziv: string,
+              podaci?: { opis: string; namirniceIds: number[] },
+            ) =>
               of({
-                stavka: { id: naziv === 'Užina' ? 7 : 20, naziv, opis: null, aktivan: true, ...podaci },
+                stavka: {
+                  id: naziv === 'Užina' ? 7 : 20,
+                  naziv,
+                  opis: null,
+                  aktivan: true,
+                  ...podaci,
+                },
                 ponovoAktivirana: naziv === 'Užina',
               }),
             izmeni: (_vrsta: string, id: number, naziv: string) =>
@@ -76,16 +86,70 @@ describe('Admin', () => {
     parametri.next(convertToParamMap({ predlog: '41' }));
     const tabs = await loader.getHarness(MatTabGroupHarness);
     const http = TestBed.inject(HttpTestingController);
-    http.expectOne(`${environment.apiUrl}/admin/predlozi-kategorija`).flush([{
-      id: 41, element: 'Jabuka', predlozeniNaziv: 'Nova kategorija',
-      podnosilac: 'korisnik', datumPodnosenja: '2026-12-01T10:00:00', status: 'NA_CEKANJU',
-    }]);
+    http.expectOne(`${environment.apiUrl}/admin/predlozi-kategorija`).flush([
+      {
+        id: 41,
+        element: 'Jabuka',
+        predlozeniNaziv: 'Nova kategorija',
+        podnosilac: 'korisnik',
+        datumPodnosenja: '2026-12-01T10:00:00',
+        status: 'NA_CEKANJU',
+      },
+    ]);
 
     const tab = await tabs.getSelectedTab();
     expect(await tab.getLabel()).toBe('Predlozi kategorija');
-    expect((fixture.nativeElement as HTMLElement).querySelector('#naslov-odluke')?.textContent)
-      .toBe('Nova kategorija');
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('#naslov-odluke')?.textContent,
+    ).toBe('Nova kategorija');
     http.verify();
+  });
+
+  const prijava = (id: number, status: string) => ({
+    id,
+    vrsta: 'RECEPT',
+    receptId: 3,
+    nazivRecepta: `Recept ${id}`,
+    komentarId: null,
+    komentar: null,
+    fotografijaId: null,
+    fotografija: null,
+    autorSadrzaja: 'marko',
+    sadrzajUklonjen: false,
+    razlog: 'Razlog',
+    podnosilac: 'ana',
+    datumPodnosenja: '2026-12-24T10:00:00',
+    status,
+    razlogOdbijanja: null,
+    datumObrade: null,
+  });
+
+  it('otvara prijavu iz linka u notifikaciji i kad je u međuvremenu povučena', async () => {
+    parametri.next(convertToParamMap({ prijava: '52' }));
+    const tabs = await loader.getHarness(MatTabGroupHarness);
+    const http = TestBed.inject(HttpTestingController);
+    http
+      .expectOne(`${environment.apiUrl}/admin/prijave`)
+      .flush([prijava(51, 'NOVA'), prijava(52, 'POVUCENA')]);
+
+    const tab = await tabs.getSelectedTab();
+    expect(await tab.getLabel()).toBe('Prijave');
+    const stranica: HTMLElement = fixture.nativeElement;
+    expect(stranica.querySelector('.detalji .naziv-recepta')?.textContent).toBe('Recept 52');
+    expect(await (await tab.getHarness(MatTableHarness)).getRows()).toHaveLength(1);
+    http.verify();
+  });
+
+  it('prikazuje poruku kad prijava iz notifikacije ne postoji', async () => {
+    parametri.next(convertToParamMap({ prijava: '99' }));
+    const tabs = await loader.getHarness(MatTabGroupHarness);
+    TestBed.inject(HttpTestingController)
+      .expectOne(`${environment.apiUrl}/admin/prijave`)
+      .flush([prijava(51, 'NOVA')]);
+
+    const tab = await tabs.getSelectedTab();
+    expect(await tab.getTextContent()).toContain('Prijava iz notifikacije nije pronađena.');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.detalji')).toBeNull();
   });
 
   it('u administraciji učitava predloge i šalje izabranu alternativnu kategoriju', async () => {
@@ -108,16 +172,24 @@ describe('Admin', () => {
     const tab = await tabs.getSelectedTab();
     await (await tab.getHarness(MatButtonHarness.with({ text: 'Obradi' }))).click();
 
-    const odluka = await tab.getHarness(MatSelectHarness.with({ selector: '[formcontrolname="odluka"]' }));
+    const odluka = await tab.getHarness(
+      MatSelectHarness.with({ selector: '[formcontrolname="odluka"]' }),
+    );
     await odluka.clickOptions({ text: 'Predloži drugu kategoriju' });
     const sacuvaj = await tab.getHarness(MatButtonHarness.with({ text: 'Sačuvaj odluku' }));
     expect(await sacuvaj.isDisabled()).toBe(true);
 
-    const kategorija = await tab.getHarness(MatSelectHarness.with({ selector: '[formcontrolname="kategorijaId"]' }));
+    const kategorija = await tab.getHarness(
+      MatSelectHarness.with({ selector: '[formcontrolname="kategorijaId"]' }),
+    );
     await kategorija.clickOptions({ text: 'Kategorija 02' });
     await sacuvaj.click();
     const zahtev = http.expectOne({ method: 'POST', url: `${url}/41/odluka` });
-    expect(zahtev.request.body).toEqual({ odluka: 'PREDLOZI_DRUGU', kategorijaId: 2, odgovor: null });
+    expect(zahtev.request.body).toEqual({
+      odluka: 'PREDLOZI_DRUGU',
+      kategorijaId: 2,
+      odgovor: null,
+    });
     zahtev.flush({ ...predlog, status: 'ODBIJEN', usvojenaKategorija: 'Kategorija 02' });
 
     const tabela = await tab.getHarness(MatTableHarness);
@@ -157,7 +229,9 @@ describe('Admin', () => {
     const table = await tab.getHarness(MatTableHarness);
 
     expect((await table.getCellTextByIndex())[0].slice(0, 3)).toEqual([
-      'Gluten', 'Pšenica', 'Neaktivno',
+      'Gluten',
+      'Pšenica',
+      'Neaktivno',
     ]);
   });
 
@@ -165,7 +239,9 @@ describe('Admin', () => {
     const tabs = await loader.getHarness(MatTabGroupHarness);
     await tabs.selectTab({ label: 'Alergeni' });
     const tab = await tabs.getSelectedTab();
-    const naziv = await tab.getHarness(MatInputHarness.with({ selector: 'input[maxlength="100"]' }));
+    const naziv = await tab.getHarness(
+      MatInputHarness.with({ selector: 'input[maxlength="100"]' }),
+    );
     const opis = await tab.getHarness(MatInputHarness.with({ selector: 'textarea' }));
     const namirnice = await tab.getHarness(MatSelectHarness);
     await naziv.setValue('Novi alergen');

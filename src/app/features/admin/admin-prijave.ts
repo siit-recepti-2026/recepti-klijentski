@@ -3,11 +3,16 @@ import {
   AfterViewInit,
   Component,
   DestroyRef,
+  ElementRef,
+  Injector,
   ViewChild,
+  afterNextRender,
   computed,
   effect,
   inject,
+  input,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, Validators } from '@angular/forms';
@@ -87,7 +92,16 @@ export class AdminPrijave implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly injector = inject(Injector);
   private readonly url = `${environment.apiUrl}/admin/prijave`;
+
+  //Id prijave iz linka u notifikaciji o novoj prijavi (S2-11)
+  readonly povezanaPrijava = input<number | null>(null);
+  //Prijava iz linka koja jos nije otvorena; otvara se jednom, da osvezavanje liste posle odluke
+  //ne bi vratilo administratora na nju dok gleda drugu prijavu
+  private cekaOtvaranje: number | null = null;
+
+  @ViewChild('detalji') private detalji?: ElementRef<HTMLElement>;
 
   @ViewChild(MatSort) private sortiranje!: MatSort;
   @ViewChild(MatPaginator) private stranice!: MatPaginator;
@@ -108,6 +122,7 @@ export class AdminPrijave implements AfterViewInit {
   protected readonly otvorena = signal<AdminPrijava | null>(null);
   protected readonly ucitavanje = signal(true);
   protected readonly greska = signal(false);
+  protected readonly greskaLinka = signal(false);
   protected readonly parametriMesta = parametriMesta;
 
   //Odluka o otvorenoj prijavi (S2-14)
@@ -162,7 +177,11 @@ export class AdminPrijave implements AfterViewInit {
       this.tabela.data = this.sve().filter((prijava) => jeAktivna(prijava) === aktivne);
     });
 
-    this.ucitaj();
+    //Lista se ucitava pri otvaranju stranice i za svaki novi link iz notifikacije
+    effect(() => {
+      this.cekaOtvaranje = this.povezanaPrijava();
+      untracked(() => this.ucitaj());
+    });
   }
 
   ngAfterViewInit(): void {
@@ -181,12 +200,39 @@ export class AdminPrijave implements AfterViewInit {
         finalize(() => this.ucitavanje.set(false)),
       )
       .subscribe({
-        next: (prijave) => this.sve.set(prijave),
+        next: (prijave) => {
+          this.sve.set(prijave);
+          this.otvoriPovezanu(prijave);
+        },
         error: () => this.greska.set(true),
       });
   }
 
+  //Otvara prijavu iz notifikacije. Prijava je u medjuvremenu mozda povucena ili obradjena, pa se bira i pravi prikaz
+  private otvoriPovezanu(prijave: AdminPrijava[]): void {
+    if (this.cekaOtvaranje === null) {
+      return;
+    }
+    const prijava = prijave.find((p) => p.id === this.cekaOtvaranje);
+    this.cekaOtvaranje = null;
+    if (!prijava) {
+      this.otvorena.set(null);
+      this.greskaLinka.set(true);
+      return;
+    }
+    this.promeniPrikaz(jeAktivna(prijava) ? 'aktivne' : 'obradjene');
+    this.otvori(prijava);
+    afterNextRender(
+      () => {
+        this.detalji?.nativeElement.focus();
+        this.detalji?.nativeElement.scrollIntoView?.({ block: 'nearest' });
+      },
+      { injector: this.injector },
+    );
+  }
+
   protected promeniPrikaz(prikaz: Prikaz): void {
+    this.greskaLinka.set(false);
     this.prikaz.set(prikaz);
     this.otvorena.set(null);
     this.stranice.firstPage();
@@ -198,6 +244,7 @@ export class AdminPrijave implements AfterViewInit {
   }
 
   protected otvori(prijava: AdminPrijava): void {
+    this.greskaLinka.set(false);
     this.otvorena.set(prijava);
     this.odluka.set(null);
     this.ukloniSadrzaj.reset(true);
