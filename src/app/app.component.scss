@@ -23,12 +23,35 @@
   flex: 1;
 }
 
+//Vazi i za linkove u meniju
 .aktivan {
   background: var(--mat-sys-surface);
 }
 
-.korisnik {
-  font: var(--mat-sys-label-large);
-  color: var(--mat-sys-on-surface-variant);
-  margin: 0 8px;
+.mat-mdc-menu-item.aktivan {
+  background: var(--mat-sys-secondary-container);
+}
+
+//Korisnicko ime moze imati 50 znakova, pa se dugacko skracuje da ne bi izguralo ostale linkove
+.tekst-linka {
+  display: block;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uski {
+  display: none;
+}
+
+//Ispod ove sirine svi linkovi (administrator ih ima najvise) ne staju u jedan red, pa prelaze u meni
+@media (max-width: 1199px) {
+  .siroki {
+    display: none;
+  }
+
+  .uski {
+    display: inline-block;
+  }
 }

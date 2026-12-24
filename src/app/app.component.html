@@ -1,29 +1,42 @@
 <mat-toolbar class="traka">
   <a class="naziv" routerLink="/pocetna">Recepti</a>
-  <nav class="navigacija" aria-label="Glavna navigacija">
-    <a mat-button routerLink="/pocetna" routerLinkActive="aktivan">Početna</a>
-    <a mat-button routerLink="/pretraga" routerLinkActive="aktivan">Pretraga</a>
-    <a mat-button routerLink="/mapa" routerLinkActive="aktivan">Mapa</a>
-    @if (authService.prijavljen()) {
-      <a mat-button routerLink="/evidencija" routerLinkActive="aktivan">Moje namirnice</a>
-      <a mat-button routerLink="/kupovina" routerLinkActive="aktivan">Kupovina</a>
-      <a mat-button routerLink="/prijave" routerLinkActive="aktivan">Moje prijave</a>
+
+  <!-- Siroki ekran: svi linkovi su u traci -->
+  <nav class="navigacija siroki" aria-label="Glavna navigacija">
+    @for (link of glavniLinkovi(); track link.putanja) {
+      <a mat-button [routerLink]="link.putanja" routerLinkActive="aktivan">{{ link.naziv }}</a>
     }
   </nav>
   <span class="razmak"></span>
-  @if (authService.prijavljen()) {
-    <a mat-button routerLink="/notifikacije" routerLinkActive="aktivan">Notifikacije</a>
-    @if (authService.jeAdministrator()) {
-      <a mat-button routerLink="/admin" routerLinkActive="aktivan">Administracija</a>
-    }
-    <a mat-button class="korisnik" routerLink="/profil" routerLinkActive="aktivan">
-      {{ authService.korisnickoIme() }}
+  @for (link of linkoviNaloga(); track link.putanja) {
+    <a mat-button class="siroki" [routerLink]="link.putanja" routerLinkActive="aktivan">
+      <span class="tekst-linka">{{ link.naziv }}</span>
     </a>
-    <button mat-stroked-button type="button" (click)="odjavi()">Odjava</button>
-  } @else {
-    <a mat-button routerLink="/auth/prijava" routerLinkActive="aktivan">Prijava</a>
-    <a mat-flat-button routerLink="/auth/registracija">Registracija</a>
   }
+  @if (authService.prijavljen()) {
+    <button mat-stroked-button type="button" class="siroki" (click)="odjavi()">Odjava</button>
+  } @else {
+    <a mat-flat-button class="siroki" routerLink="/auth/registracija">Registracija</a>
+  }
+
+  <!-- Uzi ekran: isti linkovi su u meniju -->
+  <button mat-icon-button type="button" class="uski" [matMenuTriggerFor]="meni" aria-label="Meni">
+    <mat-icon fontSet="material-symbols-outlined">menu</mat-icon>
+  </button>
+  <mat-menu #meni="matMenu" xPosition="before">
+    @for (link of glavniLinkovi(); track link.putanja) {
+      <a mat-menu-item [routerLink]="link.putanja" routerLinkActive="aktivan">{{ link.naziv }}</a>
+    }
+    <mat-divider />
+    @for (link of linkoviNaloga(); track link.putanja) {
+      <a mat-menu-item [routerLink]="link.putanja" routerLinkActive="aktivan">{{ link.naziv }}</a>
+    }
+    @if (authService.prijavljen()) {
+      <button mat-menu-item type="button" (click)="odjavi()">Odjava</button>
+    } @else {
+      <a mat-menu-item routerLink="/auth/registracija" routerLinkActive="aktivan">Registracija</a>
+    }
+  </mat-menu>
 </mat-toolbar>
 
 <main>
